@@ -5,31 +5,36 @@ import Animated, {Easing, SharedValue, useAnimatedStyle, withTiming} from "react
 import {sharedSlideStyles} from "./shared-styles";
 
 /**
- * Renderiza uma imagem individual dentro de uma trilha que possui múltiplas imagens distintas
- * (ex.: passos agrupados pelo mesmo `sequenceId` que trocam de figura mantendo a mesma moldura/câmera).
+ * Renderiza uma imagem (ou grupo de keyframes consecutivos que compartilham exatamente a mesma imagem)
+ * dentro de uma trilha com múltiplas imagens distintas.
  *
  * Lógica interna:
- * - Observa o `activeIndex` (SharedValue calculado a partir da posição do scroll).
- * - Quando `activeIndex.value === index`, anima a opacidade para `1` em 380ms com curva bezier suave;
- *   caso contrário, faz fade-out para `0`, resultando em um efeito de crossfade contínuo entre as imagens.
+ * - Recebe `startIndex` e `endIndex` representando o intervalo contínuo de keyframes que exibem esta mesma imagem.
+ * - Enquanto `activeIndex.value` estiver dentro do intervalo `[startIndex, endIndex]`, a opacidade permanece
+ *   em `1` sem sofrer nenhuma transição de fade quando o usuário avança entre passos que usam a mesma figura
+ *   (ex.: passos 2 -> 2.1 ou 2.2 -> 2.3).
+ * - O crossfade de 380ms só ocorre quando o scroll entra ou sai desse intervalo para uma imagem diferente.
  */
 export function TrackKeyframeImage({
                                        image,
-                                       index,
+                                       startIndex,
+                                       endIndex,
                                        activeIndex,
                                        contentFit,
                                        style,
                                        onLoad,
                                    }: {
     image: ImageSourcePropType | { uri: string };
-    index: number;
+    startIndex: number;
+    endIndex: number;
     activeIndex: SharedValue<number>;
     contentFit: "cover" | "contain";
     style: any;
     onLoad?: (event: any) => void;
 }) {
     const fadeStyle = useAnimatedStyle(() => {
-        const isCurrent = activeIndex.value === index;
+        const current = activeIndex.value;
+        const isCurrent = current >= startIndex && current <= endIndex;
         return {
             opacity: withTiming(isCurrent ? 1 : 0, {
                 duration: 380,

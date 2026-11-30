@@ -1,6 +1,7 @@
 import {useMemo} from "react";
 import {ImageSourcePropType} from "react-native";
 import {Easing, SharedValue, useAnimatedStyle, useDerivedValue, withTiming} from "react-native-reanimated";
+import {hasValidImage} from "./utils";
 
 export interface TrackKeyframePose {
     pageIndex: number;
@@ -8,6 +9,16 @@ export interface TrackKeyframePose {
     scale: number;
     focusX: number;
     focusY: number;
+}
+
+/**
+ * Representa um segmento contínuo de keyframes consecutivos que exibem exatamente a mesma imagem.
+ * Evita que dois passos seguidos com a mesma imagem façam fade-out/fade-in entre si.
+ */
+export interface ContiguousImageSegment {
+    image: ImageSourcePropType | { uri: string };
+    startIndex: number;
+    endIndex: number;
 }
 
 export interface UseTrackCameraAnimationParams {
@@ -25,10 +36,13 @@ export interface UseTrackCameraAnimationParams {
 }
 
 /**
- * Hook compartilhado que encapsula toda a matemática de animação e sincronia de scroll de uma trilha de imagens:
+ * Hook compartilhado entre [`FullImageTrackLayer`](./full-image-track-layer.tsx) e [`SplitTrackLayer`](./split-track-layer.tsx)
+ * que encapsula toda a matemática de animação e sincronia de scroll de uma trilha de imagens:
  *
- * 1. **Detecção de múltiplas imagens (`hasDistinctImages`)**:
- *    Verifica se os keyframes da trilha possuem imagens distintas para ativar crossfade via [`TrackKeyframeImage`](./track-keyframe-image.tsx).
+ * 1. **Agrupamento de imagens contíguas (`imageSegments`)**:
+ *    Mescla keyframes consecutivos que possuem exatamente a mesma imagem em um único segmento `[startIndex, endIndex]`.
+ *    Assim, passos seguidos com a mesma figura não sofrem transição de opacidade entre si — o crossfade só ocorre
+ *    quando um passo realmente troca para outra imagem.
  * 2. **Pinning do contêiner (`containerSlideStyle`)**:
  *    Faz a camada entrar por baixo antes do primeiro passo (`enterFromBottom`), permanecer fixa (`translateY = 0`)
  *    enquanto o usuário rola entre o primeiro e o último passo da trilha, e sair pelo topo (`exitToTop`) ao final.
@@ -69,10 +83,31 @@ export function useTrackCameraAnimation({
         [keyframes]
     );
 
-    const hasDistinctImages = useMemo(() => {
-        const firstStr = JSON.stringify(keyframes[0]?.image);
-        return keyframes.some((kf) => JSON.stringify(kf.image) !== firstStr);
+    const imageSegments = useMemo<ContiguousImageSegment[]>(() => {
+        const segments: ContiguousImageSegment[] = [];
+
+        keyframes.forEach((kf, idx) => {
+            if (!hasValidImage(kf.image)) return;
+            const prevSegment = segments[segments.length - 1];
+            if (
+                prevSegment &&
+                prevSegment.endIndex === idx - 1 &&
+                JSON.stringify(prevSegment.image) === JSON.stringify(kf.image)
+            ) {
+                prevSegment.endIndex = idx;
+            } else {
+                segments.push({
+                    image: kf.image!,
+                    startIndex: idx,
+                    endIndex: idx,
+                });
+            }
+        });
+
+        return segments;
     }, [keyframes]);
+
+    const hasDistinctImages = imageSegments.length > 1;
 
     // Controla a entrada por baixo, permanência fixa durante os passos da trilha e saída pelo topo
     const containerSlideStyle = useAnimatedStyle(() => {
@@ -138,6 +173,7 @@ export function useTrackCameraAnimation({
 
     return {
         hasDistinctImages,
+        imageSegments,
         containerSlideStyle,
         activeKeyframeIndex,
         animatedImageStyle,

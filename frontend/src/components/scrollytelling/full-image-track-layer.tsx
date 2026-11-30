@@ -39,6 +39,7 @@ export function FullImageTrackLayer({
 }) {
     const {
         hasDistinctImages,
+        imageSegments,
         containerSlideStyle,
         activeKeyframeIndex,
         animatedImageStyle,
@@ -73,18 +74,17 @@ export function FullImageTrackLayer({
             <Animated.View style={[sharedSlideStyles.fullBleedLayer, animatedImageStyle]}>
                 {validImage ? (
                     hasDistinctImages ? (
-                        track.keyframes.map((kf, idx) =>
-                            hasValidImage(kf.image) ? (
-                                <TrackKeyframeImage
-                                    key={`${track.id}-kf-${idx}`}
-                                    image={kf.image!}
-                                    index={idx}
-                                    activeIndex={activeKeyframeIndex}
-                                    contentFit={imageContentFit}
-                                    style={sharedSlideStyles.fullBleedImage}
-                                />
-                            ) : null
-                        )
+                        imageSegments.map((segment) => (
+                            <TrackKeyframeImage
+                                key={`${track.id}-seg-${segment.startIndex}-${segment.endIndex}`}
+                                image={segment.image}
+                                startIndex={segment.startIndex}
+                                endIndex={segment.endIndex}
+                                activeIndex={activeKeyframeIndex}
+                                contentFit={imageContentFit}
+                                style={sharedSlideStyles.fullBleedImage}
+                            />
+                        ))
                     ) : (
                         <Image
                             source={track.image as any}

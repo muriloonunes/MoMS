@@ -119,8 +119,7 @@ export const SECOES: Record<string, SectionData> = {
                 layout: "split",
                 sequenceId: 'vigenere-tutorial',
                 title: 'Como Cifrar: Passo 2',
-                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Vigen%C3%A8re_square_shading.svg'},
-                camera: {scale: 1.15, focusX: -0.25, focusY: -0.25},
+                image: require('@/assets/images/vigenere-tutorial-completo.svg'),
                 text: 'Na grade, cruzamos a coluna da letra com a linha da letra da senha:\n\n- 1ª letra: coluna "I" + linha "M" = "U"\n- 2ª letra: coluna "R" + linha "E" = "V"',
                 isBrazil: false,
             },
@@ -129,8 +128,7 @@ export const SECOES: Record<string, SectionData> = {
                 layout: "split",
                 sequenceId: 'vigenere-tutorial',
                 title: 'Como Cifrar',
-                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Vigen%C3%A8re_square_shading.svg'},
-                camera: {scale: 1.75, focusX: -0.18, focusY: -0.05},
+                image: require('@/assets/images/vigenere-tutorial-completo.svg'),
                 text: 'Também é possível usarmos as posições das letras no alfabeto para chegar nesse resultado.\n\nConsiderando A = 0, a posição da letra "I" é 8 e a posição da letra "M" é 12. Somando essas posições, obtemos 20. A letra na vigésima posição é "U".',
                 isBrazil: false,
             },
@@ -325,8 +323,159 @@ export const SECOES: Record<string, SectionData> = {
         code: 'SEÇÃO 02',
         period: '1950 – 1970',
         title: 'Fundação da Computação Moderna',
-        introText: '',
-        steps: []
+        coverImage: {uri: 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Univac_I_Census_dedication.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+        introText: 'Após a Segunda Guerra, as operações de criptografia foram bastante reduzidas, mas a necessidade de segurança continuou a crescer.',
+        extraText: 'Os computadores deixaram de fazer parte apenas do contexto militar, e começaram a fazer parte das universidades e centros de pesquisa. Com isso, a preocupação com a segurança se expandiu para proteger os dados dentro das máquinas que se espalhavam pelo mundo.',
+        steps: [
+            {
+                id: '1',
+                sequenceId: 'neumann',
+                layout: 'split',
+                image: {uri: 'https://images.computerhistory.org/revonline/images/500004277-03-01.jpg?w=600'},
+                imageCaption: 'John von Neumann e Oppenheimer ao lado do computador IAS',
+                imagePosition: 'left',
+                year: '1949',
+                title: 'O vírus antes do vírus',
+                text: 'No mesmo ano em que [[claude-shannon|Claude Shannon]] fundou a criptografia moderna, o matemático [[john-von-neumann|John von Neumann]], em dezembro de 1949 e antes mesmo de existirem redes de computadores, formulou a teoria dos [[automatos-autorreplicantes|autômatos autorreplicantes]], que demonstrava matematicamente que programas seriam capazes de criar cópias de si mesmo em uma máquina.\n\nNa época, o estudo era puramente teórico, mas se tornou a base conceitual para todos os vírus e worms que surgiriam décadas depois.',
+                isBrazil: false
+            },
+            {
+                id: '2',
+                layout: 'split',
+                // image: {uri: 'https://assets.ibm.com/is/image/ibm/1953c_701withmanatconsole-copy:16x9?dpr=on%2C1.149999976158142&wid=1536&hei=864'},
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/2/20/IBM_Electronic_Data_Processing_Machine_-_GPN-2000-001881.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imagePosition: 'right',
+                imageCaption: 'IBM 704, um dos primeiros computadores comerciais',
+                title: 'Os primeiros computadores',
+                text: 'Para entender porque a teoria de Von Neumann ainda não preocupava ninguém, bastava olhar para os primeiros [[mainframe|mainframes]] dos anos 50. Eles funcionavam por meio de [[processamento-lote|processamento em lote]] (batch processing). O usuário entregava uma pilha de [[cartao-perfurado|cartões perfurados]] a um operador, que os inseria na máquina para rodar um único programa por vez. Nesse cenário, a segurança era apenas física: era só trancar a porta da sala onde ficava o computador e controlar quem tinha acesso ao operador.',
+                isBrazil: false
+            },
+            {
+                id: '2.1',
+                layout: 'split',
+                image: {uri: 'https://assets.ibm.com/is/image/ibm/1966_june9_education_timesharing_pressreleases_box15?dpr=on%2C1.149999976158142&wid=1536&hei=1188'},
+                imagePosition: "right",
+                imageCaption: 'Sala de aula com vários consoles de acesso a um computador IBM',
+                title: 'Time-Sharing',
+                text: 'Isso mudou no início dos anos 60, com o surgimento do [[time-sharing|Time-Sharing]]. Essa tecnologia permitia que vários usuários acessassem o mesmo computador simultaneamente, através de terminais, sem interferir uns nos outros. Como várias pessoas poderiam dividir a mesma memória ao mesmo tempo, apenas trancar a porta da sala não funcionava. Era preciso impedir que um usuário lesse ou alterasse arquivos de forma indevida de outro.',
+                isBrazil: false
+            },
+            {
+                id: '3',
+                sequenceId: 'senhas',
+                layout: "split",
+                image: {uri: 'https://galacticjourney.org/wp-content/uploads/2019/10/Corby_IBM_7090-1.jpg'},
+                imageCaption: 'Fernando Corbató e o IBM 7090 no MIT',
+                imagePosition: 'left',
+                title: 'Primeiras senhas',
+                text: 'Para resolver a questão do compartilhamento de máquinas, em 1961, o cientista [[fernando-corbato|Fernando Corbató]], do MIT, desenvolveu o [[ctss|Compatible Time-Sharing System (CTSS)]], o primeiro sistema operacional de tempo compartilhado da história, que limitava o uso do computador para cada pesquisador em 4 horas por semana. Esse controle de tempo era feito usando o primeiro sistema de login e senha da história da computação.',
+                isBrazil: false
+            },
+            {
+                id: '3.1',
+                layout: "split",
+                image: {uri: 'https://assets.ibm.com/is/image/ibm/4275461a-e3fe-430c-b9afcf7e036e5da1?dpr=on%2C1.149999976158142&wid=1536&hei=1097'},
+                imageCaption: 'Maço de cartões perfurados',
+                imagePosition: 'left',
+                imageFit: "cover",
+                text: 'No ano seguinte, em 1962, o pesquisador Allan Scherr, frustrado com o limite de 4 horas de uso, encontrou uma brecha: descobriu que o arquivo mestre com as senhas ficava armazenado em [[texto-puro|texto puro]], sem nenhuma criptografia. Scherr imprimiu o arquivo inteiro em [[cartao-perfurado|cartões perfurados]], compartilhou as credenciais com colegas e chegou a invadir a conta de seu professor para deixar mensagens de brincadeira.',
+                isBrazil: false
+            },
+            {
+                id: '4',
+                sequenceId: 'darwin',
+                layout: "full-image",
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/94/IBM_7090_computer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imageCaption: 'IBM 7090, onde o Darwin rodava',
+                title: 'Darwin e programas em combate',
+                year: '1961',
+                text: 'Na mesma época, nos laboratórios da Bell Labs, os engenheiros Victor Vyssotsky, Douglas McIlroy e Robert Morris, transformaram a teoria de [[john-von-neumann|Von Neumann]] em um jogo chamado [[jogo-darwin|Darwin]]. Nele, programas rivais eram carregados ao mesmo tempo na memória do computador com um único objetivo: fazer cópias de si mesmo e sobrecrever o código adversário até dominar o sistema.',
+                isBrazil: false
+            },
+            {
+                id: '4.1',
+                sequenceId: 'darwin',
+                layout: "full-image",
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/94/IBM_7090_computer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                camera: {
+                    desktop: {
+                        scale: 1.2, focusX: 0, focusY: 0
+                    },
+                    mobile: {
+                        scale: 2.8, focusX: 0, focusY: 0
+                    }
+                },
+                text: 'Embora tenha durado apenas algumas semanas como passatempo entre engenheiros, o [[jogo-darwin|Darwin]] provou que códigos autônomos podiam competir por recursos, se multiplicar e sabotar outros programas dentro de um mesmo computador.',
+                isBrazil: false
+            },
+            {
+                id: '5',
+                layout: "text-only",
+                title: 'A Guerra Fria na computação',
+                text: 'Enquanto as universidades exploravam os computadores, a Guerra Fria intensificou a espionagem eletrônica. Em 1952, o presidente americano Harry Truman criou em segredo a [[nsa|NSA]] (National Security Agency) para centralizar e dominar a inteligência de comunicações dos EUA.',
+                isBrazil: false
+            },
+            {
+                id: '5.1',
+                sequenceId: 'crypto-ag',
+                layout: "full-image",
+                image: {uri: 'https://img2.bonhams.com/image?src=Images/live/2021-10/01/25052367-4-1.jpg'},
+                imageCaption: 'Hagelin CX-52, vendida pelo Crypto AG',
+                text: 'Essa disputa teve reflexos diretos no Brasil. Na época, a Marinha brasileira possuía cerca de 60 máquinas de criptografia, e o Exército buscava comprar 500 novos equipamentos cifradores da empresa suíça [[crypto-ag|Crypto AG]], famosa pela neutralidade e confiabilidade de suas máquinas. No entanto, os Estados Unidos barraram a importação de componentes americanos necessários para a venda.',
+                isBrazil: true
+            },
+            {
+                id: '5.2',
+                sequenceId: 'crypto-ag',
+                layout: "full-image",
+                image: {uri: 'https://img2.bonhams.com/image?src=Images/live/2021-10/01/25052367-4-1.jpg'},
+                camera: {
+                    desktop: {
+                        scale: 1.5, focusX: 0, focusY: 0
+                    },
+                    mobile: {
+                        scale: 2.7, focusX: 0.04, focusY: 0
+                    }
+                },
+                text: 'O que viria à tona décadas depois é que, em 1970, na operação Rubicon, a CIA e a inteligência alemã compraram clandestinamente a [[crypto-ag|Crypto AG]], e passaram a vender máquinas com os algoritmos enfraquecidos de propósito para países, incluindo o Brasil, para espionar suas comunicações por décadas.',
+                isBrazil: false
+            },
+            {
+                id: '6',
+                layout: "split",
+                image: {uri: 'https://biblioteca.ibge.gov.br/visualizacao/fotografias/GEBIS%20-%20RJ/aei27998.jpg'},
+                imageCaption: 'Mesa de controle UNIVAC-1105, usado  no censo de 1960',
+                title: 'Os primeiros Mainframes no Brasil',
+                text: 'Paralelamente às questões militares, a computação moderna começava a se estruturar, também, no Brasil. Entre o final dos anos 50 e o início dos anos 60, chegaram ao país os primeiros grandes [[mainframe|mainframes]], como o UNIVAC 1105 instalado no IBGE, e o IBM 1620 na USP.',
+                isBrazil: true
+            },
+            {
+                id: '6.1',
+                layout: "text-only",
+                title: 'SERPRO',
+                text: 'Com a necessidade de digitalizar registros financeiros e tributários de milhões de cidadãos, o governo brasileiro criou, em 1964, o [[serpro|SERPRO]] (Serviço Federal de Processamento de Dados). Ele nasceu com o objetivo de manter a soberania e proteger o processamento de informações estratégicas do Estado, e inaugurou a preocupação com o sigilo fiscal eletrônico, o controle de acesso a banco de dados e a segurança da informação governamental.',
+                isBrazil: true
+            },
+            {
+                id: '7',
+                layout: "split",
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/d/d6/A_sketch_of_the_ARPANET_in_December_1969.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'},
+                imageCaption: 'Rascunho da ARPANET em dezembro de 1969',
+                year: '1969',
+                title: 'ARPANET',
+                text: 'No final da década de 60, os computadores deram o último passo que mudaria a segurança pra sempre: deixaram de ser unidades isoladas e passaram a se comunicar. Em outubro de 1969, foi estabelecida a primeira conexão da [[arpanet|ARPANET]], a rede experimental do Departamento de Defesa dos EUA que interligou quatro universidades, e que daria origem à internet moderna.',
+                isBrazil: false
+            },
+            {
+                id: '7.1',
+                layout: "text-only",
+                year: '1970',
+                title: 'O Alerta de Willis Ware',
+                text: 'Conectar máquinas à distância abriu uma caixa de Pandora. Em 1970, o cientista [[willis-ware|Willis Ware]] entregou ao governo americano um relatório pioneiro alertando que computadores em rede estavam vulneráveis a invasões remotas, roubo de dados em trânsito e falhas de controle de acesso.  Estava montado o palco para a década seguinte — quando os programas autorreplicantes sairiam da teoria e começariam a viajar pela rede.',
+                isBrazil: false
+            },
+        ],
+        sources: []
     },
     '3': {
         sectionId: '3',

@@ -86,6 +86,7 @@ export function SplitTrackLayer({
 
     const {
         hasDistinctImages,
+        imageSegments,
         containerSlideStyle,
         activeKeyframeIndex,
         animatedImageStyle,
@@ -122,19 +123,18 @@ export function SplitTrackLayer({
                     <Animated.View style={[sharedSlideStyles.fullBleedLayer, animatedImageStyle]}>
                         {validFirstImage ? (
                             hasDistinctImages ? (
-                                track.keyframes.map((kf, idx) =>
-                                    hasValidImage(kf.image) ? (
-                                        <TrackKeyframeImage
-                                            key={`${track.id}-split-kf-${idx}`}
-                                            image={kf.image!}
-                                            index={idx}
-                                            activeIndex={activeKeyframeIndex}
-                                            contentFit={track.imageFit}
-                                            style={styles.splitImage}
-                                            onLoad={idx === 0 ? handleImageLoad : undefined}
-                                        />
-                                    ) : null
-                                )
+                                imageSegments.map((segment, segIdx) => (
+                                    <TrackKeyframeImage
+                                        key={`${track.id}-split-seg-${segment.startIndex}-${segment.endIndex}`}
+                                        image={segment.image}
+                                        startIndex={segment.startIndex}
+                                        endIndex={segment.endIndex}
+                                        activeIndex={activeKeyframeIndex}
+                                        contentFit={track.imageFit}
+                                        style={styles.splitImage}
+                                        onLoad={segIdx === 0 ? handleImageLoad : undefined}
+                                    />
+                                ))
                             ) : (
                                 <Image
                                     source={firstKf.image as any}

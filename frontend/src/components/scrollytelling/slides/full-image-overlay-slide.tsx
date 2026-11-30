@@ -45,7 +45,6 @@ export function FullImageOverlaySlide({
                         <Text style={styles.fullImageCreditText} numberOfLines={1}>
                             {step.imageCaption ?? step.title}
                         </Text>
-                        {step.isBrazil && <BrazilFlagIcon size={18}/>}
                     </View>
                 )}
             </View>
