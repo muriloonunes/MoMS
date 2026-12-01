@@ -368,17 +368,17 @@ export const SECOES: Record<string, SectionData> = {
                 imageCaption: 'Fernando Corbató e o IBM 7090 no MIT',
                 imagePosition: 'left',
                 title: 'Primeiras senhas',
-                text: 'Para resolver a questão do compartilhamento de máquinas, em 1961, o cientista [[fernando-corbato|Fernando Corbató]], do MIT, desenvolveu o [[ctss|Compatible Time-Sharing System (CTSS)]], o primeiro sistema operacional de tempo compartilhado da história, que limitava o uso do computador para cada pesquisador em 4 horas por semana. Esse controle de tempo era feito usando o primeiro sistema de login e senha da história da computação.',
+                text: 'Para resolver a questão do compartilhamento de máquinas, em 1961, o cientista [[fernando-corbato|Fernando Corbató]], do MIT, desenvolveu o [[ctss|Compatible Time-Sharing System (CTSS)]], o primeiro sistema operacional de tempo compartilhado da história, que limitava o uso do computador para cada pesquisador em um número de horas por semana. Esse controle de tempo era feito usando o primeiro sistema de login e senha da história da computação.',
                 isBrazil: false
             },
             {
                 id: '3.1',
                 layout: "split",
-                image: {uri: 'https://assets.ibm.com/is/image/ibm/4275461a-e3fe-430c-b9afcf7e036e5da1?dpr=on%2C1.149999976158142&wid=1536&hei=1097'},
-                imageCaption: 'Maço de cartões perfurados',
+                image: {uri: 'https://scontent.fgyn8-1.fna.fbcdn.net/v/t39.99422-6/914505477_1646732520191253_7280908978257509838_n.png?stp=dst-jpg_tt6&cstp=mx1200x675&ctp=s1200x675&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=Pi3LqCufkYIQ7kNvwGLxH-d&_nc_oc=AdrGXAzc81vbPfhoabXwyGgmkY9AVPugGjoGpyEgOCgyX3w3qGvIVVv6ONVqKCjkgqw&_nc_zt=14&_nc_ht=scontent.fgyn8-1.fna&_nc_gid=ZMR1ybqql_-iofmB6t6Skg&_nc_ss=7b389&oh=00_AQX2Kunq2OB5Chq2-NtTV3ncjbHASkxhKMgLavsLzgKMig&oe=6B13F04D'},
+                imageCaption: 'Allan Scherr em sua estação de trabalho do MIT',
                 imagePosition: 'left',
                 imageFit: "cover",
-                text: 'No ano seguinte, em 1962, o pesquisador Allan Scherr, frustrado com o limite de 4 horas de uso, encontrou uma brecha: descobriu que o arquivo mestre com as senhas ficava armazenado em [[texto-puro|texto puro]], sem nenhuma criptografia. Scherr imprimiu o arquivo inteiro em [[cartao-perfurado|cartões perfurados]], compartilhou as credenciais com colegas e chegou a invadir a conta de seu professor para deixar mensagens de brincadeira.',
+                text: 'No ano seguinte, em 1962, o pesquisador Allan Scherr, frustrado com o limite de 4 horas de uso que lhe foi concedido, encontrou uma brecha: descobriu que o arquivo mestre com as senhas ficava armazenado em [[texto-puro|texto puro]], sem nenhuma criptografia. Scherr imprimiu o arquivo inteiro em [[cartao-perfurado|cartões perfurados]], compartilhou as credenciais com colegas e chegou a invadir a conta de seu professor para deixar mensagens de brincadeira.',
                 isBrazil: false
             },
             {
@@ -437,7 +437,7 @@ export const SECOES: Record<string, SectionData> = {
                         scale: 2.7, focusX: 0.04, focusY: 0
                     }
                 },
-                text: 'O que viria à tona décadas depois é que, em 1970, na operação Rubicon, a CIA e a inteligência alemã compraram clandestinamente a [[crypto-ag|Crypto AG]], e passaram a vender máquinas com os algoritmos enfraquecidos de propósito para países, incluindo o Brasil, para espionar suas comunicações por décadas.',
+                text: 'O que viria à tona décadas depois é que, em 1970, na Operação Rubicão, a CIA e a inteligência alemã compraram clandestinamente a [[crypto-ag|Crypto AG]], e passaram a vender máquinas com os algoritmos enfraquecidos de propósito para países, incluindo o Brasil, para espionar suas comunicações por décadas.',
                 isBrazil: false
             },
             {
@@ -475,7 +475,52 @@ export const SECOES: Record<string, SectionData> = {
                 isBrazil: false
             },
         ],
-        sources: []
+        sources: [
+            {
+                label: 'Self-replicating Machine — Wikipédia',
+                url: 'https://en.wikipedia.org/wiki/Self-replicating_machine'
+            },
+            {
+                label: 'Time-Sharing | IBM',
+                url: 'https://www.ibm.com/history/time-sharing'
+            },
+            {
+                label: 'Compatible Time-sharing System — Time Reshared',
+                url: 'https://timereshared.com/ctss/'
+            },
+            {
+                label: 'How Allan Scherr Hacked Around the First Computer Password — Slashdot',
+                url: 'https://it.slashdot.org/story/12/01/28/024220/how-allan-scherr-hacked-around-the-first-computer-password'
+            },
+            {
+                label: 'Retro Programming: Darwin: Celebrating 50 Years of Programming Games',
+                url: 'http://www.retroprogramming.com/2011/07/darwin-celebrating-50-years-of.html'
+            },
+            {
+                label: 'Itamaraty e Exército compraram da Crypto AG — Defesa Aérea e Naval',
+                url: 'https://www.defesaaereanaval.com.br/ciberseguranca/itamaraty-e-exercito-compraram-da-crypto-ag'
+            },
+            {
+                label: 'CIA teve acesso direto a dados sobre violações de ditaduras sul-americanas',
+                url: 'https://www2.senado.leg.br/bdsf/bitstream/handle/id/603678/noticia.html?sequence=1&isAllowed=y'
+            },
+            {
+                label: 'Em 150 anos, conheça a história que o Censo conta',
+                url: 'https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/33495-em-150-anos-conheca-a-historia-que-o-censo-conta'
+            },
+            {
+                label: 'Histórico | Centro de Tecnologia da Informação de São Paulo',
+                url: 'https://cetisp.sti.usp.br/institucional/historico/'
+            },
+            {
+                label: 'ARPANET: O nascimento da internet moderna — ESET',
+                url: 'https://www.eset.com/blog/pt/we-live-science/arpanet-o-nascimento-da-internet-moderna/'
+            },
+            {
+                label: 'Security Controls for Computer Systems',
+                url: 'https://www.rand.org/pubs/reports/R609-1.html'
+            },
+        ]
     },
     '3': {
         sectionId: '3',
