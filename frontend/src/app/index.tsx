@@ -1,6 +1,7 @@
 import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import {useRouter} from "expo-router";
 import {useResponsive} from "@/hooks/use-responsive";
+import {useInteractions} from "@/hooks/use-interactions";
 import {useEffect} from "react";
 import {ScreenContainer} from "@/components/screen-container";
 import {ArrowRight, ChevronsDown, Compass} from "lucide-react-native";
@@ -12,6 +13,7 @@ import {SECOES, SectionData} from "@/data/museum-section";
 export default function HomeScreen() {
     const router = useRouter();
     const {isDesktop, height} = useResponsive();
+    const {sendInteraction} = useInteractions();
 
     const translateY = useSharedValue(0);
 
@@ -36,6 +38,13 @@ export default function HomeScreen() {
     }));
 
     const handleIniciarTrilha = () => {
+        void sendInteraction({
+            eventType: "TRAIL_STARTED",
+            screen: "home",
+            phase: "intro",
+            targetId: "guided-trail",
+        });
+
         router.push({
             pathname: '/era',
             params: {}

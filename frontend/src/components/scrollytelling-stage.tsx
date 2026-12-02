@@ -11,6 +11,7 @@ import Animated, {
 import {ChevronDown, ChevronUp} from "lucide-react-native";
 import {Colors, Radii, Shadows} from "@/constants/theme";
 import {useResponsive} from "@/hooks/use-responsive";
+import {useInteractions} from "@/hooks/use-interactions";
 import {SectionData} from "@/data/museum-section";
 import {GlossaryEntry} from "@/data/glossary";
 import {ActiveGlossaryState, GlossaryOverlay} from "@/components/glossary-overlay";
@@ -55,6 +56,7 @@ export function ScrollytellingStage({
                                         onSelectSection,
                                     }: ScrollytellingStageProps) {
     const {width, height, isDesktop} = useResponsive();
+    const {sendInteraction} = useInteractions();
     const [stageHeight, setStageHeight] = useState(Math.max(height - 56, 560));
 
     const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -68,6 +70,33 @@ export function ScrollytellingStage({
     const hasExtraIntroPage = Boolean(section.extraText && section.extraText.trim().length > 0);
     const coverPagesCount = hasExtraIntroPage ? 2 : 1;
     const totalPages = coverPagesCount + section.steps.length + 1;
+    const activeStepIndex = currentPageIndex - coverPagesCount;
+    const activeStep =
+        activeStepIndex >= 0 && activeStepIndex < section.steps.length
+            ? section.steps[activeStepIndex]
+            : null;
+
+    useEffect(() => {
+        if (!activeStep) return;
+
+        void sendInteraction({
+            eventType: "STEP_VIEWED",
+            screen: "era",
+            phase: "story",
+            targetId: `${section.sectionId}:${activeStep.id}`,
+        });
+    }, [activeStep, section.sectionId, sendInteraction]);
+
+    useEffect(() => {
+        if (section.sectionId !== "5" || currentPageIndex !== totalPages - 1) return;
+
+        void sendInteraction({
+            eventType: "TRAIL_COMPLETED",
+            screen: "era",
+            phase: "footer",
+            targetId: section.sectionId,
+        });
+    }, [currentPageIndex, section.sectionId, sendInteraction, totalPages]);
 
     // Como o rodapé (SectionFooterSlide) é mais compacto que uma página inteira (stageHeight),
     // o scroll máximo real do ScrollView é menor que (totalPages - 1) * stageHeight.
@@ -191,6 +220,16 @@ export function ScrollytellingStage({
             clearTimeout(hoverCloseTimeout.current);
             hoverCloseTimeout.current = null;
         }
+
+        if (activeGlossary?.entry.id !== entry.id) {
+            void sendInteraction({
+                eventType: "GLOSSARY_OPENED",
+                screen: "era",
+                phase: "glossary",
+                targetId: `${section.sectionId}:${entry.id}`,
+            });
+        }
+
         setActiveGlossary({entry, anchor});
     };
 
@@ -264,6 +303,9 @@ export function ScrollytellingStage({
                     onScroll={scrollHandler}
                     onContentSizeChange={(_w, h) => {
                         if (h > 0) {
+                            // SharedValue do Reanimated é um contêiner mutável por design; a regra de imutabilidade
+                            // do React Compiler não reconhece esse padrão fora de um worklet.
+                            // eslint-disable-next-line react-hooks/immutability
                             contentHeight.value = h;
                         }
                     }}
