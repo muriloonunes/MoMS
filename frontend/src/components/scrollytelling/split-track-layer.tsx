@@ -1,12 +1,11 @@
 import React, {useCallback, useMemo, useState} from "react";
 import {StyleSheet, Text, View} from "react-native";
 import {Image} from "expo-image";
-import Animated, {SharedValue} from "react-native-reanimated";
+import Animated, {Easing, SharedValue, useAnimatedStyle, withTiming} from "react-native-reanimated";
 import {ImageIcon, Info} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
 import {Colors, Layout, Radii, Spacing, Typography} from "@/constants/theme";
 import {SplitTrack} from "./types";
-import {hasValidImage} from "./utils";
 import {TrackKeyframeImage} from "./track-keyframe-image";
 import {sharedSlideStyles} from "./shared-styles";
 import {useTrackCameraAnimation} from "./use-track-camera-animation";
@@ -101,8 +100,45 @@ export function SplitTrackLayer({
 
     const imageOnLeft = track.imagePosition === "left";
     const firstKf = track.keyframes[0];
-    const validFirstImage = hasValidImage(firstKf?.image);
-    const caption = track.keyframes.find((kf) => kf.imageCaption)?.imageCaption;
+
+    // Resolve a legenda de cada keyframe (herdando a legenda anterior apenas se a imagem for idêntica)
+    // e agrupa keyframes consecutivos com a mesma legenda para evitar fade desnecessário.
+    const captionSegments = useMemo(() => {
+        const resolvedCaptions: Array<string | undefined> = [];
+
+        track.keyframes.forEach((kf, idx) => {
+            const explicit = kf.imageCaption?.trim();
+            if (explicit) {
+                resolvedCaptions.push(explicit);
+            } else if (
+                idx > 0 &&
+                JSON.stringify(kf.image) === JSON.stringify(track.keyframes[idx - 1].image)
+            ) {
+                resolvedCaptions.push(resolvedCaptions[idx - 1]);
+            } else {
+                resolvedCaptions.push(undefined);
+            }
+        });
+
+        const segments: Array<{ caption: string; startIndex: number; endIndex: number }> = [];
+        resolvedCaptions.forEach((text, idx) => {
+            if (!text) return;
+            const prev = segments[segments.length - 1];
+            if (prev && prev.endIndex === idx - 1 && prev.caption === text) {
+                prev.endIndex = idx;
+            } else {
+                segments.push({caption: text, startIndex: idx, endIndex: idx});
+            }
+        });
+
+        return segments;
+    }, [track.keyframes]);
+
+    const firstCaption = captionSegments[0]?.caption;
+    const isSingleStaticCaption =
+        captionSegments.length === 1 &&
+        captionSegments[0].startIndex === 0 &&
+        captionSegments[0].endIndex === track.keyframes.length - 1;
 
     const imagePane = (
         <View
@@ -121,7 +157,7 @@ export function SplitTrackLayer({
                     ]}
                 >
                     <Animated.View style={[sharedSlideStyles.fullBleedLayer, animatedImageStyle]}>
-                        {validFirstImage ? (
+                        {imageSegments.length > 0 ? (
                             hasDistinctImages ? (
                                 imageSegments.map((segment, segIdx) => (
                                     <TrackKeyframeImage
@@ -130,16 +166,16 @@ export function SplitTrackLayer({
                                         startIndex={segment.startIndex}
                                         endIndex={segment.endIndex}
                                         activeIndex={activeKeyframeIndex}
-                                        contentFit={track.imageFit}
+                                        contentFit={segment.imageFit}
                                         style={styles.splitImage}
                                         onLoad={segIdx === 0 ? handleImageLoad : undefined}
                                     />
                                 ))
                             ) : (
                                 <Image
-                                    source={firstKf.image as any}
+                                    source={imageSegments[0].image as any}
                                     style={styles.splitImage}
-                                    contentFit={track.imageFit}
+                                    contentFit={imageSegments[0].imageFit}
                                     onLoad={handleImageLoad}
                                 />
                             )
@@ -147,19 +183,33 @@ export function SplitTrackLayer({
                             <View style={styles.splitImagePlaceholder}>
                                 <ImageIcon size={32} color={Colors.textMuted}/>
                                 <Text style={styles.placeholderCaptionText}>
-                                    {caption ?? firstKf?.title ?? "Registro Fotográfico"}
+                                    {firstCaption ?? firstKf?.title ?? "Registro Fotográfico"}
                                 </Text>
                             </View>
                         )}
                     </Animated.View>
                 </View>
-                {caption && (
-                    <View style={styles.captionRow}>
-                        <Info size={12} color={Colors.textMuted}/>
-                        <Text style={styles.captionText} numberOfLines={1}>
-                            {caption}
-                        </Text>
-                    </View>
+                {captionSegments.length > 0 && (
+                    isSingleStaticCaption ? (
+                        <View style={styles.captionRow}>
+                            <Info size={12} color={Colors.textMuted}/>
+                            <Text style={styles.captionText} numberOfLines={1}>
+                                {captionSegments[0].caption}
+                            </Text>
+                        </View>
+                    ) : (
+                        <View style={styles.captionAnimatedContainer}>
+                            {captionSegments.map((segment) => (
+                                <TrackKeyframeCaption
+                                    key={`${track.id}-cap-${segment.startIndex}-${segment.endIndex}`}
+                                    caption={segment.caption}
+                                    startIndex={segment.startIndex}
+                                    endIndex={segment.endIndex}
+                                    activeIndex={activeKeyframeIndex}
+                                />
+                            ))}
+                        </View>
+                    )
                 )}
             </View>
         </View>
@@ -204,6 +254,42 @@ export function SplitTrackLayer({
                     )}
                 </View>
             )}
+        </Animated.View>
+    );
+}
+
+/**
+ * Renderiza uma legenda vinculada a um intervalo contíguo de keyframes `[startIndex, endIndex]`,
+ * realizando crossfade sincronizado com a transição de imagem em [`TrackKeyframeImage`](./track-keyframe-image.tsx).
+ */
+function TrackKeyframeCaption({
+                                  caption,
+                                  startIndex,
+                                  endIndex,
+                                  activeIndex,
+                              }: {
+    caption: string;
+    startIndex: number;
+    endIndex: number;
+    activeIndex: SharedValue<number>;
+}) {
+    const fadeStyle = useAnimatedStyle(() => {
+        const current = activeIndex.value;
+        const isCurrent = current >= startIndex && current <= endIndex;
+        return {
+            opacity: withTiming(isCurrent ? 1 : 0, {
+                duration: 380,
+                easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+            }),
+        };
+    });
+
+    return (
+        <Animated.View style={[styles.captionAnimatedRow, fadeStyle]}>
+            <Info size={12} color={Colors.textMuted}/>
+            <Text style={styles.captionText} numberOfLines={1}>
+                {caption}
+            </Text>
         </Animated.View>
     );
 }
@@ -291,9 +377,22 @@ const styles = StyleSheet.create({
         gap: 6,
         marginTop: Spacing.xs + 2,
     },
+    captionAnimatedContainer: {
+        position: "relative",
+        height: 20,
+        marginTop: Spacing.xs + 2,
+        width: "100%",
+    },
+    captionAnimatedRow: {
+        ...StyleSheet.absoluteFill,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+    },
     captionText: {
         ...Typography.bodySmall,
         fontSize: 12,
         color: Colors.textMuted,
+        flexShrink: 1,
     },
 });

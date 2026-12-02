@@ -22,6 +22,8 @@ export interface FullImageKeyframe {
     pageIndex: number;
     /** Imagem opcional específica deste passo (permite crossfade entre imagens na mesma sequência). */
     image?: ImageSourcePropType | { uri: string };
+    /** Modo de ajuste da imagem neste passo (`cover` por padrão no desktop e `contain` no mobile). */
+    imageFit: "contain" | "cover";
     /** Fator de zoom da câmera (1 = sem zoom). */
     scale: number;
     /** Foco horizontal normalizado (-0.5 = borda esquerda, 0 = centro, 0.5 = borda direita). */
@@ -60,6 +62,8 @@ export interface SplitKeyframe {
     stepId: string;
     /** Imagem exibida neste passo (permite trocar ou manter a imagem ao longo da sequência). */
     image?: ImageSourcePropType | { uri: string };
+    /** Modo de ajuste da imagem neste passo (`contain` por padrão). */
+    imageFit: "contain" | "cover";
     /** Legenda editorial exibida abaixo da moldura da imagem. */
     imageCaption?: string;
     /** Título do passo narrativo. */
@@ -83,7 +87,7 @@ export interface SplitTrack {
     sequenceId?: string;
     /** Lado em que o painel de imagem é posicionado no desktop (`left` ou `right`). */
     imagePosition: "left" | "right";
-    /** Modo de ajuste da imagem dentro da moldura (`contain` preserva a imagem inteira; `cover` preenche). */
+    /** Modo de ajuste base da moldura da trilha (definido pelo primeiro passo). */
     imageFit: "contain" | "cover";
     /** Proporção fixa opcional (`largura / altura`); se omitida, a proporção natural da imagem é medida no carregamento. */
     imageAspectRatio?: number;

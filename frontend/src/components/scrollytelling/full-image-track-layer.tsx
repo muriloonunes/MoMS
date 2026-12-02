@@ -6,7 +6,6 @@ import {ImageIcon} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
 import {Colors, Spacing, Typography} from "@/constants/theme";
 import {FullImageTrack} from "./types";
-import {hasValidImage} from "./utils";
 import {TrackKeyframeImage} from "./track-keyframe-image";
 import {sharedSlideStyles} from "./shared-styles";
 import {useTrackCameraAnimation} from "./use-track-camera-animation";
@@ -17,8 +16,9 @@ import {useTrackCameraAnimation} from "./use-track-camera-animation";
  * Lógica interna:
  * - Delega o controle de posicionamento fixo (pinning), detecção do keyframe ativo e cálculo de zoom/pan
  *   para o hook compartilhado [`useTrackCameraAnimation`](./use-track-camera-animation.ts).
- * - No mobile, usa `contentFit="contain"` sobre um fundo ambientado e desfocado (`mobileAmbientBackdrop`) para evitar cortes laterais
- *   severos em imagens horizontais, aplicando um pequeno deslocamento superior (`restYOffsetWhenUnzoomed`) para deixar espaço livre para a legenda inferior.
+ * - Aplica `imageFit` individualmente por segmento (`"cover"` por padrão no desktop e `"contain"` no mobile,
+ *   ou o valor explícito definido no passo). Sempre que um segmento usa `"contain"` (no desktop ou no mobile),
+ *   exibe um fundo ambientado e desfocado (`ambientBackdrop`) atrás das sobras.
  * - Renderiza um gradiente linear em SVG (`storyGradientScrim`) nos 60% inferiores da tela para garantir contraste ao texto branco de [`FullImageOverlaySlide`](./slides/full-image-overlay-slide.tsx)
  *   tanto na Web quanto no Android/iOS nativo.
  */
@@ -53,26 +53,44 @@ export function FullImageTrackLayer({
         restYOffsetWhenUnzoomed: !isDesktop ? -stageHeight * 0.06 : 0,
     });
 
-    const validImage = hasValidImage(track.image);
+    const hasValidSegments = imageSegments.length > 0;
     const firstKeyframe = track.keyframes[0];
-    const imageContentFit = isDesktop ? "cover" : "contain";
+    const containSegments = imageSegments.filter((seg) => seg.imageFit === "contain");
+    const isSingleFullContainBackdrop =
+        containSegments.length === 1 &&
+        !hasDistinctImages;
 
     return (
         <Animated.View style={[styles.fullImageTrackContainer, containerSlideStyle]}>
-            {!isDesktop && validImage && (
-                <View style={styles.mobileAmbientBackdrop} pointerEvents="none">
-                    <Image
-                        source={track.image as any}
-                        style={sharedSlideStyles.fullBleedImage}
-                        contentFit="cover"
-                        blurRadius={45}
-                    />
-                    <View style={styles.mobileAmbientDimmer}/>
+            {containSegments.length > 0 && (
+                <View style={styles.ambientBackdrop} pointerEvents="none">
+                    {isSingleFullContainBackdrop ? (
+                        <Image
+                            source={containSegments[0].image as any}
+                            style={sharedSlideStyles.fullBleedImage}
+                            contentFit="cover"
+                            blurRadius={45}
+                        />
+                    ) : (
+                        containSegments.map((segment) => (
+                            <TrackKeyframeImage
+                                key={`${track.id}-blur-${segment.startIndex}-${segment.endIndex}`}
+                                image={segment.image}
+                                startIndex={segment.startIndex}
+                                endIndex={segment.endIndex}
+                                activeIndex={activeKeyframeIndex}
+                                contentFit="cover"
+                                blurRadius={45}
+                                style={sharedSlideStyles.fullBleedImage}
+                            />
+                        ))
+                    )}
+                    <View style={styles.ambientDimmer}/>
                 </View>
             )}
 
             <Animated.View style={[sharedSlideStyles.fullBleedLayer, animatedImageStyle]}>
-                {validImage ? (
+                {hasValidSegments ? (
                     hasDistinctImages ? (
                         imageSegments.map((segment) => (
                             <TrackKeyframeImage
@@ -81,15 +99,15 @@ export function FullImageTrackLayer({
                                 startIndex={segment.startIndex}
                                 endIndex={segment.endIndex}
                                 activeIndex={activeKeyframeIndex}
-                                contentFit={imageContentFit}
+                                contentFit={segment.imageFit}
                                 style={sharedSlideStyles.fullBleedImage}
                             />
                         ))
                     ) : (
                         <Image
-                            source={track.image as any}
+                            source={imageSegments[0].image as any}
                             style={sharedSlideStyles.fullBleedImage}
-                            contentFit={imageContentFit}
+                            contentFit={imageSegments[0].imageFit}
                         />
                     )
                 ) : (
@@ -130,11 +148,11 @@ const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: Colors.borderSubtle,
     },
-    mobileAmbientBackdrop: {
+    ambientBackdrop: {
         ...StyleSheet.absoluteFill,
         opacity: 0.55,
     },
-    mobileAmbientDimmer: {
+    ambientDimmer: {
         ...StyleSheet.absoluteFill,
         backgroundColor: "rgba(20, 17, 15, 0.55)",
     },

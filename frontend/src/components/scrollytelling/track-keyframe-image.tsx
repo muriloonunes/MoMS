@@ -22,6 +22,7 @@ export function TrackKeyframeImage({
                                        activeIndex,
                                        contentFit,
                                        style,
+                                       blurRadius,
                                        onLoad,
                                    }: {
     image: ImageSourcePropType | { uri: string };
@@ -30,6 +31,7 @@ export function TrackKeyframeImage({
     activeIndex: SharedValue<number>;
     contentFit: "cover" | "contain";
     style: any;
+    blurRadius?: number;
     onLoad?: (event: any) => void;
 }) {
     const fadeStyle = useAnimatedStyle(() => {
@@ -45,7 +47,7 @@ export function TrackKeyframeImage({
 
     return (
         <Animated.View style={[sharedSlideStyles.fullBleedLayer, fadeStyle]}>
-            <Image source={image as any} style={style} contentFit={contentFit} onLoad={onLoad}/>
+            <Image source={image as any} style={style} contentFit={contentFit} blurRadius={blurRadius} onLoad={onLoad}/>
         </Animated.View>
     );
 }

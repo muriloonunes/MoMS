@@ -95,30 +95,40 @@ export function buildFullImageTracks(
     isDesktop: boolean
 ): FullImageTrack[] {
     const tracks: FullImageTrack[] = [];
+    const defaultFullImageFit: "contain" | "cover" = isDesktop ? "cover" : "contain";
 
     steps.forEach((step, index) => {
         if (step.layout !== "full-image") return;
         const pageIndex = coverPagesCount + index;
         const prevStep = index > 0 ? steps[index - 1] : undefined;
+        const sameImageAsPrev = JSON.stringify(prevStep?.image) === JSON.stringify(step.image);
 
         // Junta na mesma trilha se o passo anterior também for full-image e tiver o mesmo sequenceId ou mesma imagem
         const sameTrackAsPrev =
             prevStep?.layout === "full-image" &&
-            ((step.sequenceId && prevStep.sequenceId === step.sequenceId) ||
-                JSON.stringify(prevStep.image) === JSON.stringify(step.image));
+            ((step.sequenceId && prevStep.sequenceId === step.sequenceId) || sameImageAsPrev);
+
+        const prevTrack = sameTrackAsPrev && tracks.length > 0 ? tracks[tracks.length - 1] : undefined;
+        const prevKeyframe = prevTrack?.keyframes[prevTrack.keyframes.length - 1];
+
+        // Se o passo não definiu imageFit explicitamente, herda do keyframe anterior apenas se for a mesma imagem;
+        // caso contrário, usa o padrão responsivo (cover no desktop, contain no mobile).
+        const imageFit: "contain" | "cover" =
+            step.imageFit ?? (sameImageAsPrev && prevKeyframe ? prevKeyframe.imageFit : defaultFullImageFit);
 
         const resolved = resolveCameraPose(step.camera, isDesktop);
         const pose = {
             pageIndex,
             image: step.image,
+            imageFit,
             scale: resolved.scale,
             focusX: resolved.focusX,
             focusY: resolved.focusY,
             hasExplicitMobileScale: resolved.hasExplicitMobileScale,
         };
 
-        if (sameTrackAsPrev && tracks.length > 0) {
-            tracks[tracks.length - 1].keyframes.push(pose);
+        if (prevTrack) {
+            prevTrack.keyframes.push(pose);
         } else {
             tracks.push({
                 id: step.id,
@@ -157,19 +167,27 @@ export function buildSplitTracks(
         const prevStep = index > 0 ? steps[index - 1] : undefined;
         const pos = step.imagePosition ?? "right";
         const prevPos = prevStep?.imagePosition ?? "right";
+        const sameImageAsPrev = JSON.stringify(prevStep?.image) === JSON.stringify(step.image);
 
         // Só agrupa se ambos forem split, estiverem do mesmo lado e compartilharem sequenceId ou imagem
         const sameTrackAsPrev =
             prevStep?.layout === "split" &&
             pos === prevPos &&
-            ((step.sequenceId && prevStep.sequenceId === step.sequenceId) ||
-                JSON.stringify(prevStep.image) === JSON.stringify(step.image));
+            ((step.sequenceId && prevStep.sequenceId === step.sequenceId) || sameImageAsPrev);
+
+        const prevTrack = sameTrackAsPrev && tracks.length > 0 ? tracks[tracks.length - 1] : undefined;
+        const prevKeyframe = prevTrack?.keyframes[prevTrack.keyframes.length - 1];
+
+        // Se o passo omitiu imageFit, herda do keyframe anterior quando for a mesma imagem; senão usa "contain".
+        const imageFit: "contain" | "cover" =
+            step.imageFit ?? (sameImageAsPrev && prevKeyframe ? prevKeyframe.imageFit : "contain");
 
         const resolved = resolveCameraPose(step.camera, isDesktop);
         const keyframe = {
             pageIndex,
             stepId: step.id,
             image: step.image,
+            imageFit,
             imageCaption: step.imageCaption,
             title: step.title,
             scale: resolved.scale,
@@ -177,14 +195,14 @@ export function buildSplitTracks(
             focusY: resolved.focusY,
         };
 
-        if (sameTrackAsPrev && tracks.length > 0) {
-            tracks[tracks.length - 1].keyframes.push(keyframe);
+        if (prevTrack) {
+            prevTrack.keyframes.push(keyframe);
         } else {
             tracks.push({
                 id: step.id,
                 sequenceId: step.sequenceId,
                 imagePosition: pos,
-                imageFit: step.imageFit ?? "contain",
+                imageFit,
                 imageAspectRatio: step.imageAspectRatio,
                 keyframes: [keyframe],
             });

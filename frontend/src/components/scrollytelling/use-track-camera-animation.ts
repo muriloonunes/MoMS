@@ -6,17 +6,20 @@ import {hasValidImage} from "./utils";
 export interface TrackKeyframePose {
     pageIndex: number;
     image?: ImageSourcePropType | { uri: string };
+    imageFit: "contain" | "cover";
     scale: number;
     focusX: number;
     focusY: number;
 }
 
 /**
- * Representa um segmento contínuo de keyframes consecutivos que exibem exatamente a mesma imagem.
+ * Representa um segmento contínuo de keyframes consecutivos que exibem exatamente a mesma imagem
+ * com o mesmo modo de ajuste (`imageFit`).
  * Evita que dois passos seguidos com a mesma imagem façam fade-out/fade-in entre si.
  */
 export interface ContiguousImageSegment {
     image: ImageSourcePropType | { uri: string };
+    imageFit: "contain" | "cover";
     startIndex: number;
     endIndex: number;
 }
@@ -40,9 +43,9 @@ export interface UseTrackCameraAnimationParams {
  * que encapsula toda a matemática de animação e sincronia de scroll de uma trilha de imagens:
  *
  * 1. **Agrupamento de imagens contíguas (`imageSegments`)**:
- *    Mescla keyframes consecutivos que possuem exatamente a mesma imagem em um único segmento `[startIndex, endIndex]`.
+ *    Mescla keyframes consecutivos que possuem exatamente a mesma imagem e `imageFit` em um único segmento `[startIndex, endIndex]`.
  *    Assim, passos seguidos com a mesma figura não sofrem transição de opacidade entre si — o crossfade só ocorre
- *    quando um passo realmente troca para outra imagem.
+ *    quando um passo troca de imagem ou de modo de ajuste (`contain`/`cover`).
  * 2. **Pinning do contêiner (`containerSlideStyle`)**:
  *    Faz a camada entrar por baixo antes do primeiro passo (`enterFromBottom`), permanecer fixa (`translateY = 0`)
  *    enquanto o usuário rola entre o primeiro e o último passo da trilha, e sair pelo topo (`exitToTop`) ao final.
@@ -92,12 +95,14 @@ export function useTrackCameraAnimation({
             if (
                 prevSegment &&
                 prevSegment.endIndex === idx - 1 &&
+                prevSegment.imageFit === kf.imageFit &&
                 JSON.stringify(prevSegment.image) === JSON.stringify(kf.image)
             ) {
                 prevSegment.endIndex = idx;
             } else {
                 segments.push({
                     image: kf.image!,
+                    imageFit: kf.imageFit,
                     startIndex: idx,
                     endIndex: idx,
                 });
