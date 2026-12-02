@@ -132,11 +132,11 @@ export function RichGlossaryText({
     onLeaveGlossary: () => void;
 }) {
     const segments = useMemo(() => {
-        const result: Array<{
+        const result: {
             type: "text" | "glossary";
             content: string;
             entry?: GlossaryEntry;
-        }> = [];
+        }[] = [];
 
         const pattern = /\[\[([^\]|]+)(?:\|([^\]]+))?]]/g;
         let lastIndex = 0;
