@@ -527,8 +527,246 @@ export const SECOES: Record<string, SectionData> = {
         code: 'SEÇÃO 03',
         period: '1970 – 1990',
         title: 'Expansão da Computação',
-        introText: '',
-        steps: []
+        coverImage: {uri: 'https://upload.wikimedia.org/wikipedia/commons/6/60/Disk_II.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+        introText: 'Após a criação da ARPANET e do relatório Ware, a computação entrou em uma fase de expansão acelerada: os computadores diminuíram de tamanho graças aos microprocessadores, se tornaram acessíveis em escritórios e residências e passaram a trocar informações por disquetes e linhas telefônicas.',
+        extraText: 'Essa popularização trouxe uma consequência inevitável: os experimentos teóricos de autorreplicação saíram apenas da teoria e se transformaram nos primeiros vírus e worms da história.',
+        steps: [
+            {
+                id: '1',
+                sequenceId: 'creeper',
+                layout: 'split',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/e/eb/CreeperWorm.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imagePosition: "right",
+                imageCaption: 'Print de uma simulação do Creeper',
+                year: '1971',
+                title: 'O primeiro worm',
+                text: 'Em 1971, a previsão de [[john-von-neumann|Von Neumann]] se tornou realidade na [[arpanet|ARPANET]]. O engenheiro Bob Thomas criou o Creeper, um programa experimental feito para testar se um aplicativo conseguia se mover de um computador para outro através da rede. Ele não causava danos e nem apagava os arquivos, apenas saltava entre [[mainframe|mainframes]] PDP-10 exibindo a mensagem "I\'M THE CREEPER: CATCH ME IF YOU CAN".',
+                isBrazil: false
+            },
+            {
+                id: '1.1',
+                sequenceId: 'creeper',
+                layout: 'split',
+                image: {uri: 'https://www.thetrentonline.com/wp-content/uploads/2016/03/Ray-Tomlinson-The-Trent.jpg'},
+                imageFit: "cover",
+                imageCaption: 'Ray Tomlinson, inventor do Reaper',
+                text: 'Por causa disso, [[ray-tomlinson|Ray Tomlinson]] criou o Reaper, um segundo programa que também viajava pela [[arpanet|ARPANET]] e cujo único objetivo era rastrear e apagar as cópias do Creeper nas máquinas. Dessa forma, nasciam ali o primeiro [[worm|worm]] e o primeiro antivírus da história.',
+                isBrazil: false
+            },
+            {
+                id: '2',
+                sequenceId: 'cripto',
+                layout: 'split',
+                image: {uri: 'https://www.researchgate.net/profile/Edward-Ordonez-2/publication/266912212/figure/fig4/AS:669474046889985@1536626459107/Figura-14-Modelo-simetrico-e-assimetrico-de-criptografia.jpg'},
+                imagePosition: "left",
+                imageCaption: 'Diagrama de criptografia usando chave simétrica e assimétrica',
+                imageFit: "contain",
+                title: 'Criptografia de chave pública',
+                text: 'Enquanto os programas começavam a circular na rede acadêmica, a criptografia enfrentava um gargalo que já existia desde a época de Júlio César: a [[criptografia-simetrica|criptografia simétrica]]. Para duas pessoas trocarem mensagens secretas, elas precisariam ter a mesma chave, o que era inviável em uma rede mundial onde milhões precisariam conversar com segurança.',
+                isBrazil: false
+            },
+            {
+                id: '2.1',
+                sequenceId: 'cripto',
+                layout: 'split',
+                image: {uri: 'https://i.pinimg.com/736x/85/c0/4a/85c04a7f0c52c7d1e55f4a448db5e38a.jpg'},
+                imagePosition: "left",
+                imageCaption: 'Ron Rivest, Adi Shamir e Leonard Adleman',
+                text: 'Em 1976, os pesquisadores Whitfield Diffie e Martin Hellman publicaram o conceito de [[criptografia-assimetrica|criptografia de chave pública (assimétrica)]] para resolver esse problema. No ano seguinte, em 1977, Ron Rivest, Adi Shamir e [[leonard-adleman|Leonard Adleman]] criaram o algoritmo [[rsa|RSA]]. A ideia era de que cada usuário teria duas chaves matematicamente ligadas: uma chave pública, que qualquer pessoa poderia usar para cifrar uma mensagem, e uma chave privada, que ficava guardada pelo dono em um lugar seguro para decifrar o conteúdo. A criação desse algoritmo tornou possível tudo que conhecemos hoje como comércio eletrônico, certificados digitais e navegação segura.',
+                isBrazil: false
+            },
+            {
+                id: '2.2',
+                layout: "text-only",
+                year: '1982',
+                title: 'CEPESC',
+                text: 'Enquanto a criptografia civil avançava com o [[rsa|RSA]] e os EUA espionavam as comunicações estrangeiras com a [[crypto-ag|Crypto AG]], o Brasil buscou desenvolver sua própria tecnologia de sigilo. Em 1982, o governo brasileiro criou o [[cepesc|Centro de Pesquisa e Desenvolvimento para a Segurança das Comunicações (CEPESC)]], ligado primeiro ao Serviço Nacional de Informações e posteriormente integrado à ABIN. O CEPESC nasceu com a missão de projetar algoritmos criptográficos e equipamentos nacionais independentes, garantindo que mensagens diplomáticas e militares brasileiras não dependessem de hardware estrangeiro potencialmente comprometido.',
+                isBrazil: true
+            },
+            {
+                id: '3',
+                layout: "text-only",
+                year: '1983',
+                title: 'O batismo',
+                text: 'Até o início dos anos 80, programas autorreplicantes existiam, mas ainda não tinham um nome de verdade. Isso mudou em novembro de 1983, quando o estudante de doutorado Fred Cohen demonstrou um programa capaz de se esconder dentro de outros softwares legítimos e se multiplicar.\n\nSeu orientador, [[leonard-adleman|Leonard Adleman]] — o mesmo pesquisador que ajudou a criar o [[rsa|RSA]] —, sugeriu chamá-lo de [[virus-computador|vírus de computador]] por causa da semelhança com os vírus biológicos que sequestram uma célula hospedeira para poderem se reproduzir. Em 1984, Cohen publicou o primeiro artigo científico definindo formalmente o conceito e provando matematicamente que nenhum programa é capaz de detectar todos os vírus possíveis.',
+                isBrazil: false
+            },
+            {
+                id: '4',
+                layout: 'full-image',
+                image: {uri: 'https://static0.makeuseofimages.com/wordpress/wp-content/uploads/2022/09/muo-tech-explained-floppy-disks.jpg'},
+                imageCaption: 'Disquetes',
+                title: 'Os vírus em computadores pessoais',
+                text: 'Nos anos 1980, com o sucesso do Apple II e do IBM PC, a computação se tornou doméstica. Na época, a internet ainda era restrita a alguns ambientes, então o principal meio de troca de arquivos entre os usuários eram os [[disquete|disquetes]], e foi por meio deles que os primeiros vírus de computador se espalharam.',
+                isBrazil: false
+            },
+            {
+                id: '4.1',
+                sequenceId: 'galeria-virus',
+                layout: "split",
+                image: {uri: 'https://www.quickheal.com/blogs/wp-content/uploads/2013/01/Elk-Cloner.gif'},
+                imageCaption: 'Screenshot do Elk Cloner',
+                year: '1982',
+                title: 'Elk Cloner',
+                text: 'Um ano antes mesmo do batismo oficial do termo, em 1982, o estudante de 15 anos Rich Skrenta criou o Elk Cloner como uma brincadeira. Ele infectava o [[setor-boot|setor de inicialização]] de [[disquete|disquetes]] do Apple II e, a cada 50 vezes que o computador era ligado, exibia um pequeno poema na tela.',
+                isBrazil: false
+            },
+            {
+                id: '4.2',
+                sequenceId: 'galeria-virus',
+                layout: "split",
+                image: {uri: 'https://ichef.bbci.co.uk/images/ic/1200x675/p0g1dj8p.jpg'},
+                imageFit: 'cover',
+                imageCaption: 'Screenshot do setor de boot de um disquete infectado com o Brain',
+                year: '1986',
+                title: 'Brain',
+                text: 'Considerado o primeiro vírus para o [[ms-dos|MS-DOS]], o Brain foi criado no Paquistão pelos irmãos Basit e Amjad Farooq Alvi. O objetivo inicial deles era rastrear cópias piratas de um software que eles próprios tinham desenvolvido, gravando o endereço e o telefone da loja deles no [[setor-boot|setor de boot]] dos [[disquete|disquetes]] copiados.',
+                isBrazil: false
+            },
+            {
+                id: '4.3',
+                sequenceId: 'galeria-virus',
+                layout: "split",
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/3/33/Cascade_Computervirus_Payload.gif?utm_source=de.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled'},
+                imageCaption: 'Cascade sendo executado',
+                imageFit: 'cover',
+                year: '1987',
+                title: 'Cascade',
+                text: 'Ainda na era do [[ms-dos|MS-DOS]], surgiram vírus que começaram a explorar diretamente o hardware de vídeo. O Cascade ficou famoso pelo bug visual que causava nos computadores: ao ser ativado, ele fazia as letras e caracteres do terminal se soltarem e caírem fisicamente na tela, até se acumularem no rodapé. Inofensivo e com efeito puramente visual, ele representa a fase em que os [[malware|malwares]] eram feitos apenas como demonstração de habilidade, sem foco em roubo ou prejuízo financeiro.',
+                isBrazil: false
+            },
+            {
+                id: '4.4',
+                sequenceId: 'galeria-virus',
+                layout: "split",
+                image: {uri: 'https://media.wired.com/photos/5b44ff033808c83da3503c85/master/w_2048%2Cc_limit/pingpong.gif'},
+                imageCaption: 'Ping-Pong sendo executado',
+                imageFit: 'cover',
+                year: '1988',
+                title: 'Ping-Pong',
+                text: 'Descoberto em março de 1988, na Itália, o Ping-Pong era um vírus de [[setor-boot|setor de boot]] do [[ms-dos|MS-DOS]] que exibia uma pequena bolinha quicando pelas bordas da tela, batendo no texto e apagando caracteres pelo caminho.',
+                isBrazil: false
+            },
+            {
+                id: '5',
+                layout: "split",
+                image: {uri: 'https://forum.fiozera.com.br/uploads/default/original/1X/21c70f43388af47e906da7a1dbbca241b8c0e724.jpg'},
+                imagePosition: "left",
+                imageCaption: 'Prologica CP-500, um dos primeiros computadores pessoais do Brasil',
+                year: 'ANOS 1980',
+                title: 'Os vírus no Brasil',
+                text: 'No Brasil, em pleno período da [[reserva-mercado|Reserva de Mercado]] de informática, o compartilhamento de [[disquete|disquetes]] piratas em empresas, universidades e clubes de usuários fez com que vírus como o Brain, o Cascade e o próprio Ping-Pong se espalhassem rapidamente. Como não havia internet comercial nem atualizações, os brasileiros precisavam criar formas artesanais de limpar os computadores infectados.',
+                isBrazil: true
+            },
+            {
+                id: '6',
+                sequenceId: '414s',
+                layout: "full-image",
+                image: {uri: "https://i.redd.it/p58tx4lyfoib1.jpg"},
+                year: '1983',
+                title: 'WarGames e os 414s',
+                text: 'Em 1983, com o lançamento do filme WarGames, em que um adolescente invade por acidente um supercomputador militar americano achando que estava jogando um simulador e quase inicia uma guerra nuclear, a figura do hacker se popularizou.',
+                isBrazil: false
+            },
+            {
+                id: '6.1',
+                sequenceId: '414s',
+                layout: "full-image",
+                image: {uri: "https://i.redd.it/p58tx4lyfoib1.jpg"},
+                camera: {scale: 1.35, focusX: 0, focusY: -0.1},
+                text: 'Poucos meses após a estreia do filme, veio à tona o caso de um grupo de jovens de Milwaukee, nos EUA, chamado The 414s, que usou modems domésticos para invadir dezenas de sistemas importantes, como o Laboratório Nacional de Los Alamos e o hospital Memorial Sloan Kettering. O presidente Ronald Reagan ficou tão alarmado após assistir ao filme e saber da invasão dos 414s que impulsionou a criação da primeira lei federal americana contra crimes cibernéticos, a [[cfaa|Computer Fraud and Abuse Act (CFAA)]], em 1986.',
+                isBrazil: false
+            },
+            {
+                id: '7',
+                sequenceId: 'morris-worm',
+                layout: "full-image",
+                image: {uri: 'https://www.cyberdelianyc.com/images/morris-worm-source-code-floppy-disk-computer-history-museum-intel-free-press-2013oct25-cyberdelianyc.jpg'},
+                year: '1988',
+                title: 'Morris Worm',
+                text: 'Em 2 de novembro de 1988, a confiança entre os pesquisadores na segurança da internet acabou. O estudante de pós-graduação da Universidade de Cornell, [[robert-tappan-morris|Robert Tappan Morris]] — filho de Robert Morris, um dos criadores do jogo [[jogo-darwin|Darwin]] —, lançou o Morris Worm, um programa cuja intenção original era contar quantos computadores estavam conectados à rede na época.',
+                isBrazil: false
+            },
+            {
+                id: '7.1',
+                sequenceId: 'morris-worm',
+                layout: "full-image",
+                image: {uri: 'https://www.cyberdelianyc.com/images/morris-worm-source-code-floppy-disk-computer-history-museum-intel-free-press-2013oct25-cyberdelianyc.jpg'},
+                camera: {scale: 1.3, focusX: -0.3, focusY: 0},
+                text: 'Apesar disso, devido a um erro na lógica da programação, o [[worm|worm]] não verificava se uma máquina já estava infectada antes de tentar invadi-la novamente, e, por causa disso, os computadores recebiam dezenas de cópias do programa ao mesmo tempo, o que esgotava a memória e os travava completamente. Em poucas horas, cerca de 10% de toda a internet da época (o equivalente a 6.000 computadores) ficou fora do ar.',
+                isBrazil: false
+            },
+            {
+                id: '7.2',
+                layout: "text-only",
+                text: 'O impacto do Morris Worm foi tão grande que levou à criação do [[cert|CERT (Computer Emergency Response Team)]], o primeiro centro mundial dedicado apenas a responder incidentes cibernéticos. Além disso, [[robert-tappan-morris|Robert Morris]] também foi o primeiro condenado pela [[cfaa|lei de fraude e abuso computacional dos EUA]].',
+                isBrazil: false
+            },
+            {
+                id: '8',
+                layout: "split",
+                image: {uri: 'https://www.rnp.br/wp-content/uploads/2024/08/Rede-Ip-1992.jpg'},
+                imageCaption: 'Um dos primeiros mapas de conexão do Brasil, em 1992.',
+                year: '1988 – 1989',
+                title: 'Internet no Brasil',
+                text: 'No final da década, o Brasil começou a se conectar às redes internacionais. Em setembro de 1988, o Laboratório Nacional de Computação Científica (LNCC), no Rio de Janeiro, estabeleceu a primeira conexão brasileira à rede acadêmica [[bitnet|BITNET]], seguido pouco depois pela FAPESP, em São Paulo, e pela criação da [[rnp|RNP (Rede Nacional de Ensino e Pesquisa)]] em 1989. Com o país finalmente ligado à infraestrutura global de dados, o Brasil entrava na década de 90 pronto para a chegada da internet comercial e dos desafios de segurança em escala global.',
+                isBrazil: true
+            },
+        ],
+        sources: [
+            {
+                label: 'Creeper: como funcionava o primeiro vírus de computador da história',
+                url: 'https://www.techtudo.com.br/noticias/2025/06/creeper-como-funcionava-o-primeiro-virus-de-computador-da-historia-edsoftwares.ghtml'
+            },
+            {
+                label: 'A história da criptografia | IBM',
+                url: 'https://www.ibm.com/br-pt/think/topics/cryptography-history'
+            },
+            {
+                label: 'Tecnologia | Gov.br',
+                url: 'https://www.gov.br/abin/pt-br/assuntos/tecnologia'
+            },
+            {
+                label: 'Len Adleman fala sobre como surgiu o termo “vírus de computador”',
+                url: 'https://www.welivesecurity.com/br/2017/11/01/len-adleman-como-surgiu-virus-de-computador/'
+            },
+            {
+                label: 'Elk Cloner — Wikipédia”',
+                url: 'https://en.wikipedia.org/wiki/Elk_Cloner'
+            },
+            {
+                label: 'Brain (Computer Virus) — Wikipédia”',
+                url: 'https://en.wikipedia.org/wiki/Brain_(computer_virus)'
+            },
+            {
+                label: 'Cascade (Computer Virus) — Wikipédia”',
+                url: 'https://en.wikipedia.org/wiki/Cascade_(computer_virus)'
+            },
+            {
+                label: 'Ping-Pong (Computer Virus) — Wikipédia”',
+                url: 'https://en.wikipedia.org/wiki/Ping-Pong_(computer_virus)'
+            },
+            {
+                label: 'A Reserva de Mercado de Informática no Brasil e seus Resultados | AKRÓPOLIS - Revista de Ciências Humanas da UNIPAR',
+                url: 'https://revistas.unipar.br/index.php/akropolis/article/view/1694'
+            },
+            {
+                label: '‘WarGames’ and Cybersecurity’s Debt to a Hollywood Hack - The New York Times',
+                url: 'https://www.nytimes.com/2016/02/21/movies/wargames-and-cybersecuritys-debt-to-a-hollywood-hack.html'
+            },
+            {
+                label: 'The Story of the 414s: The Milwaukee Teenagers Who Became Hacking Pioneers | Discover Magazine',
+                url: 'https://www.discovermagazine.com/the-story-of-the-414s-the-milwaukee-teenagers-who-became-hacking-pioneers-41882'
+            },
+            {
+                label: 'Morris: o primeiro worm da história | ESET',
+                url: 'https://www.eset.com/br/blog/cultura/morris-o-primeiro-worm-da-historia/?srsltid=AY6E960Nu3Tg5Jy7XJGuuXU3fn0oEfg9fyN3pcSGZ6lF3uYnjOEvBxSW'
+            },
+            {
+                label: 'Nossa História | RNP',
+                url: 'https://rnp.br/sobre-nos/nossa-historia/'
+            },
+        ]
     },
     '4': {
         sectionId: '4',
