@@ -1,6 +1,6 @@
 import React from "react";
 import {StyleSheet, Text, View} from "react-native";
-import {Image} from "expo-image";
+import {SafeImage} from "@/components/safe-image";
 import Animated, {SharedValue} from "react-native-reanimated";
 import {ImageIcon} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
@@ -61,11 +61,12 @@ export function FullImageTrackLayer({
         <Animated.View style={[styles.fullImageTrackContainer, containerSlideStyle]}>
             {!isDesktop && validImage && (
                 <View style={styles.mobileAmbientBackdrop} pointerEvents="none">
-                    <Image
-                        source={track.image as any}
+                    <SafeImage
+                        source={track.image!}
                         style={sharedSlideStyles.fullBleedImage}
                         contentFit="cover"
                         blurRadius={45}
+                        variant="backdrop"
                     />
                     <View style={styles.mobileAmbientDimmer}/>
                 </View>
@@ -83,13 +84,15 @@ export function FullImageTrackLayer({
                                 activeIndex={activeKeyframeIndex}
                                 contentFit={imageContentFit}
                                 style={sharedSlideStyles.fullBleedImage}
+                                alt={track.keyframes[segment.startIndex]?.alt}
                             />
                         ))
                     ) : (
-                        <Image
-                            source={track.image as any}
+                        <SafeImage
+                            source={track.image!}
                             style={sharedSlideStyles.fullBleedImage}
                             contentFit={imageContentFit}
+                            alt={track.alt}
                         />
                     )
                 ) : (

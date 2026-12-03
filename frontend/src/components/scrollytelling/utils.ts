@@ -58,6 +58,14 @@ export function hasValidImage(image?: ImageSourcePropType | { uri: string }): bo
 }
 
 /**
+ * Descrição de uma imagem para leitores de tela: usa `imageAlt` quando existir e, na falta dele,
+ * cai para a legenda ou o título do passo.
+ */
+export function resolveImageAlt(step: StoryStep): string | undefined {
+    return step.imageAlt ?? step.imageCaption ?? step.title;
+}
+
+/**
  * Normaliza uma fonte bibliográfica da seção (`SectionSource`), que pode ser cadastrada como
  * uma string simples de URL ou um objeto `{ url, label }`.
  * Extrai automaticamente o domínio limpo (sem `www.`) para exibição caso nenhum `label` tenha sido informado.
@@ -115,6 +123,7 @@ export function buildFullImageTracks(
             focusX: resolved.focusX,
             focusY: resolved.focusY,
             hasExplicitMobileScale: resolved.hasExplicitMobileScale,
+            alt: resolveImageAlt(step),
         };
 
         if (sameTrackAsPrev && tracks.length > 0) {
@@ -125,6 +134,7 @@ export function buildFullImageTracks(
                 sequenceId: step.sequenceId,
                 image: step.image,
                 title: step.title,
+                alt: resolveImageAlt(step),
                 keyframes: [pose],
             });
         }
@@ -172,6 +182,7 @@ export function buildSplitTracks(
             image: step.image,
             imageCaption: step.imageCaption,
             title: step.title,
+            alt: resolveImageAlt(step),
             scale: resolved.scale,
             focusX: resolved.focusX,
             focusY: resolved.focusY,

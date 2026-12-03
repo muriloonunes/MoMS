@@ -1,6 +1,6 @@
 import React from "react";
 import {ImageSourcePropType} from "react-native";
-import {Image} from "expo-image";
+import {SafeImage} from "@/components/safe-image";
 import Animated, {Easing, SharedValue, useAnimatedStyle, withTiming} from "react-native-reanimated";
 import {sharedSlideStyles} from "./shared-styles";
 
@@ -22,6 +22,7 @@ export function TrackKeyframeImage({
                                        activeIndex,
                                        contentFit,
                                        style,
+                                       alt,
                                        onLoad,
                                    }: {
     image: ImageSourcePropType | { uri: string };
@@ -30,6 +31,7 @@ export function TrackKeyframeImage({
     activeIndex: SharedValue<number>;
     contentFit: "cover" | "contain";
     style: any;
+    alt?: string;
     onLoad?: (event: any) => void;
 }) {
     const fadeStyle = useAnimatedStyle(() => {
@@ -45,7 +47,7 @@ export function TrackKeyframeImage({
 
     return (
         <Animated.View style={[sharedSlideStyles.fullBleedLayer, fadeStyle]}>
-            <Image source={image as any} style={style} contentFit={contentFit} onLoad={onLoad}/>
+            <SafeImage source={image} style={style} contentFit={contentFit} alt={alt} onLoad={onLoad}/>
         </Animated.View>
     );
 }

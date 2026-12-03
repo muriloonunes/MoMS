@@ -1,6 +1,6 @@
 import React from "react";
 import {StyleSheet, Text, View} from "react-native";
-import {Image} from "expo-image";
+import {SafeImage} from "@/components/safe-image";
 import Animated, {Extrapolation, interpolate, SharedValue, useAnimatedStyle} from "react-native-reanimated";
 import {Colors, Spacing, Typography} from "@/constants/theme";
 import {SectionData} from "@/data/museum-section";
@@ -137,10 +137,11 @@ export function FixedCoverStage({
         <View style={[sharedSlideStyles.fullBleedLayer, !validCover && {backgroundColor: Colors.bgPrimary}]}>
             {validCover && (
                 <Animated.View style={[sharedSlideStyles.fullBleedLayer, imageAnimStyle]}>
-                    <Image
-                        source={section.coverImage as any}
+                    <SafeImage
+                        source={section.coverImage!}
                         style={sharedSlideStyles.fullBleedImage}
                         contentFit="cover"
+                        variant="backdrop"
                     />
                     <Animated.View style={[sharedSlideStyles.fullBleedLayer, scrimAnimStyle]}/>
                 </Animated.View>

@@ -1,6 +1,6 @@
 import React, {useCallback, useMemo, useState} from "react";
 import {StyleSheet, Text, View} from "react-native";
-import {Image} from "expo-image";
+import {SafeImage} from "@/components/safe-image";
 import Animated, {SharedValue} from "react-native-reanimated";
 import {ImageIcon, Info} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
@@ -132,14 +132,16 @@ export function SplitTrackLayer({
                                         activeIndex={activeKeyframeIndex}
                                         contentFit={track.imageFit}
                                         style={styles.splitImage}
+                                        alt={track.keyframes[segment.startIndex]?.alt}
                                         onLoad={segIdx === 0 ? handleImageLoad : undefined}
                                     />
                                 ))
                             ) : (
-                                <Image
-                                    source={firstKf.image as any}
+                                <SafeImage
+                                    source={firstKf.image!}
                                     style={styles.splitImage}
                                     contentFit={track.imageFit}
+                                    alt={firstKf.alt}
                                     onLoad={handleImageLoad}
                                 />
                             )

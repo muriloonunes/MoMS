@@ -43,6 +43,8 @@ export interface StoryStep {
     text: string;
     image?: ImageSourcePropType | { uri: string };
     imageCaption?: string;
+    /** Descrição da imagem para leitores de tela (se ausente, usa `imageCaption` ou `title`). */
+    imageAlt?: string;
     camera?: CameraConfig;
     imagePosition?: 'left' | 'right';
     imageFit?: 'contain' | 'cover';
@@ -64,6 +66,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '1',
                 layout: 'full-image',
                 image: require('@/assets/images/cifra_cesar.svg'),
+                imageAlt: 'Diagrama da cifra de César: o alfabeto é deslocado três casas, de modo que A vira D, B vira E e assim por diante.',
                 text: 'Por volta de 100 a.C, o imperador romano Júlio César era conhecido por usar uma [[cifra-substituicao|cifra de substituição]] simples para transmitir mensagens ao generais do seu exército.',
                 isBrazil: false
             },
@@ -71,6 +74,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '1.1',
                 layout: 'full-image',
                 image: require('@/assets/images/cifra_cesar.svg'),
+                imageAlt: 'Diagrama da cifra de César: o alfabeto é deslocado três casas, de modo que A vira D, B vira E e assim por diante.',
                 camera: {
                     desktop: {
                         scale: 1.3,
@@ -90,6 +94,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '1.2',
                 layout: 'full-image',
                 image: require('@/assets/images/cifra_cesar.svg'),
+                imageAlt: 'Diagrama da cifra de César: o alfabeto é deslocado três casas, de modo que A vira D, B vira E e assim por diante.',
                 text: 'A cifra de César possuía um ponto fraco: como as trocas eram sempre iguais ("A" sempre se tornava "D"), era só contar as letras mais repetidas do texto para descobrir o segredo. Isso era conhecido como [[analise-frequencia|análise de frequência]]',
                 isBrazil: false
             },
@@ -100,6 +105,7 @@ export const SECOES: Record<string, SectionData> = {
                 year: 'SÉCULO XVI',
                 title: 'Cifra de Vigenère',
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Vigen%C3%A8re_square_shading.svg'},
+                imageAlt: 'Tabela de Vigenère: 26 alfabetos deslocados, um por linha, formando uma grade de letras.',
                 camera: {scale: 1.0, focusX: 0, focusY: 0},
                 text: 'Para contornar a [[analise-frequencia|análise de frequência]], surgiu a cifra de Vigenère. Ao invés de usar um único deslocamento, ela usava uma senha para variar a troca de cada letra. Por causa disso, ela ficou conhecida por três séculos como "le chiffre indéchiffrable" (a cifra indecifrável). ',
                 isBrazil: false
@@ -110,6 +116,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'vigenere-tutorial',
                 title: 'Como Cifrar: Passo 1',
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Vigen%C3%A8re_square_shading.svg'},
+                imageAlt: 'Tabela de Vigenère: 26 alfabetos deslocados, um por linha, formando uma grade de letras.',
                 camera: {scale: 1.0, focusX: 0, focusY: 0},
                 text: 'Imagine que queremos criptografar a frase "ir para sul" usando a palavra-chave "meia". Primeiro, repetimos as letras da senha até ter a mesma quantidade de caracteres da mensagem. Nesse caso, a senha precisa ter 9 letras:\n\nMensagem: IR PARA SUL\nSenha:    MEIAMEIAM',
                 isBrazil: false,
@@ -120,6 +127,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'vigenere-tutorial',
                 title: 'Como Cifrar: Passo 2',
                 image: require('@/assets/images/vigenere-tutorial-completo.svg'),
+                imageAlt: 'Passo a passo da cifragem de "ir para sul" com a palavra-chave "meia" na tabela de Vigenère.',
                 text: 'Na grade, cruzamos a coluna da letra com a linha da letra da senha:\n\n- 1ª letra: coluna "I" + linha "M" = "U"\n- 2ª letra: coluna "R" + linha "E" = "V"',
                 isBrazil: false,
             },
@@ -129,6 +137,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'vigenere-tutorial',
                 title: 'Como Cifrar',
                 image: require('@/assets/images/vigenere-tutorial-completo.svg'),
+                imageAlt: 'Passo a passo da cifragem de "ir para sul" com a palavra-chave "meia" na tabela de Vigenère.',
                 text: 'Também é possível usarmos as posições das letras no alfabeto para chegar nesse resultado.\n\nConsiderando A = 0, a posição da letra "I" é 8 e a posição da letra "M" é 12. Somando essas posições, obtemos 20. A letra na vigésima posição é "U".',
                 isBrazil: false,
             },
@@ -138,6 +147,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'vigenere-tutorial',
                 title: 'Como Cifrar: Resultado',
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Vigen%C3%A8re_square_shading.svg'},
+                imageAlt: 'Tabela de Vigenère: 26 alfabetos deslocados, um por linha, formando uma grade de letras.',
                 camera: {scale: 1.0, focusX: 0, focusY: 0},
                 text: 'Ao final, "ir para sul" se transforma em "uv xade aux". Repare no segredo: as duas letras "A" da palavra "para" viraram letras diferentes ("A" e "E"), embaralhando os padrões, diferente da cifra de César.',
                 isBrazil: false,
@@ -147,6 +157,7 @@ export const SECOES: Record<string, SectionData> = {
                 layout: 'split',
                 imagePosition: 'left',
                 image: {uri: 'https://s2.glbimg.com/xLbZ_qMpUDRA35L6cxYbcnjqMOc=/e.glbimg.com/og/ed/f/original/2018/10/18/charles_babbage_1860.jpg'},
+                imageAlt: 'Retrato de Charles Babbage, matemático inglês que quebrou a cifra de Vigenère no século XIX.',
                 imageCaption: 'Charles Babbage',
                 imageFit: "contain",
                 text: 'Apesar disso, ela foi quebrada no século XIX por Charles Babbage e por [[friedrich-kasiski|Friedrich Kasiski]], ao notarem uma brecha: como a senha se repete, palavras iguais que caem sobre o mesmo trecho da senha geram sequências idênticas no texto cifrado. Medindo a distância entre essas repetições, dá pra descobrir o tamanho da senha, separar as letras que usaram o mesmo deslocamento e aplicar a análise de frequência.',
@@ -166,6 +177,7 @@ export const SECOES: Record<string, SectionData> = {
                 year: '1918',
                 // image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/Enigma-Machine.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original'},
                 image: {uri: 'https://www.christies.com/-/jssmedia/images/features/articles/2024/12/guide-updates/collecting-guide-enigma-machines/enigma-machine-main.jpg?mw=2301&mh=1438&hash=74ef0fa22b03037c1dd064220fe5a81ed3355d57'},
+                imageAlt: 'Máquina Enigma, equipamento alemão de criptografia com teclado, painel de lâmpadas e rotores.',
                 imageFit: 'contain',
                 imageCaption: 'Máquina Enigma',
                 camera: {scale: 1.0, focusX: 0, focusY: -0.2},
@@ -176,6 +188,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '3.2',
                 layout: "full-image",
                 image: {uri: 'https://www.christies.com/-/jssmedia/images/features/articles/2024/12/guide-updates/collecting-guide-enigma-machines/enigma-machine-main.jpg?mw=2301&mh=1438&hash=74ef0fa22b03037c1dd064220fe5a81ed3355d57'},
+                imageAlt: 'Máquina Enigma, equipamento alemão de criptografia com teclado, painel de lâmpadas e rotores.',
                 camera: {
                     desktop: {
                         scale: 1.6,
@@ -195,6 +208,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '3.3',
                 layout: 'split',
                 image: {uri: 'https://features.diplomatmagazine.com/i-am-the-one-who-broke-the-enigma/assets/PfZMDmc1Cc/18-2560x3305.jpg'},
+                imageAlt: 'Retrato de Marian Rejewski, matemático polonês que decifrou a Enigma.',
                 imagePosition: 'right',
                 imageFit: 'contain',
                 imageCaption: 'Marian Rejewski',
@@ -206,6 +220,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '3.4',
                 layout: 'split',
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg?utm_source=pt.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imageAlt: 'Fotografia de Alan Turing em 1951.',
                 imagePosition: "left",
                 imageCaption: 'Alan Turing',
                 year: '1940',
@@ -217,6 +232,7 @@ export const SECOES: Record<string, SectionData> = {
                 layout: 'full-image',
                 imagePosition: "right",
                 image: require('@/assets/images/mapa-bolivar.jpg'),
+                imageAlt: 'Mapa com as redes de espionagem alemãs descobertas no Brasil durante a Operação Bolívar.',
                 camera: {scale: 1.0, focusX: 0, focusY: 1},
                 year: '1942 - 1944',
                 title: 'Operação Bolívar',
@@ -227,6 +243,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '4.1',
                 layout: 'full-image',
                 image: require('@/assets/images/mapa-bolivar.jpg'),
+                imageAlt: 'Mapa com as redes de espionagem alemãs descobertas no Brasil durante a Operação Bolívar.',
                 camera: {
                     desktop: {
                         scale: 1.5,
@@ -247,6 +264,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '5',
                 layout: 'split',
                 image: {uri: 'https://www.bletchleypark.org.uk/wp-content/uploads/2022/02/945x805_2_CU13-945x700.jpg'},
+                imageAlt: 'Colossus nº 7, computador eletrônico britânico usado em Bletchley Park para decifrar mensagens do alto comando alemão.',
                 imagePosition: "left",
                 imageCaption: "Colossus No 7",
                 year: '1945',
@@ -332,6 +350,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'neumann',
                 layout: 'split',
                 image: {uri: 'https://images.computerhistory.org/revonline/images/500004277-03-01.jpg?w=600'},
+                imageAlt: 'John von Neumann e Robert Oppenheimer ao lado do computador IAS, no Instituto de Estudos Avançados de Princeton.',
                 imageCaption: 'John von Neumann e Oppenheimer ao lado do computador IAS',
                 imagePosition: 'left',
                 year: '1949',
@@ -344,6 +363,7 @@ export const SECOES: Record<string, SectionData> = {
                 layout: 'split',
                 // image: {uri: 'https://assets.ibm.com/is/image/ibm/1953c_701withmanatconsole-copy:16x9?dpr=on%2C1.149999976158142&wid=1536&hei=864'},
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/2/20/IBM_Electronic_Data_Processing_Machine_-_GPN-2000-001881.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imageAlt: 'IBM 704, um dos primeiros computadores comerciais, ocupando uma sala inteira.',
                 imagePosition: 'right',
                 imageCaption: 'IBM 704, um dos primeiros computadores comerciais',
                 title: 'Os primeiros computadores',
@@ -354,6 +374,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '2.1',
                 layout: 'split',
                 image: {uri: 'https://assets.ibm.com/is/image/ibm/1966_june9_education_timesharing_pressreleases_box15?dpr=on%2C1.149999976158142&wid=1536&hei=1188'},
+                imageAlt: 'Sala de aula com vários consoles de acesso compartilhado a um computador IBM.',
                 imagePosition: "right",
                 imageCaption: 'Sala de aula com vários consoles de acesso a um computador IBM',
                 title: 'Time-Sharing',
@@ -365,6 +386,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'senhas',
                 layout: "split",
                 image: {uri: 'https://galacticjourney.org/wp-content/uploads/2019/10/Corby_IBM_7090-1.jpg'},
+                imageAlt: 'Fernando Corbató ao lado do computador IBM 7090 no MIT.',
                 imageCaption: 'Fernando Corbató e o IBM 7090 no MIT',
                 imagePosition: 'left',
                 title: 'Primeiras senhas',
@@ -375,6 +397,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '3.1',
                 layout: "split",
                 image: {uri: 'https://scontent.fgyn8-1.fna.fbcdn.net/v/t39.99422-6/914505477_1646732520191253_7280908978257509838_n.png?stp=dst-jpg_tt6&cstp=mx1200x675&ctp=s1200x675&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=Pi3LqCufkYIQ7kNvwGLxH-d&_nc_oc=AdrGXAzc81vbPfhoabXwyGgmkY9AVPugGjoGpyEgOCgyX3w3qGvIVVv6ONVqKCjkgqw&_nc_zt=14&_nc_ht=scontent.fgyn8-1.fna&_nc_gid=ZMR1ybqql_-iofmB6t6Skg&_nc_ss=7b389&oh=00_AQX2Kunq2OB5Chq2-NtTV3ncjbHASkxhKMgLavsLzgKMig&oe=6B13F04D'},
+                imageAlt: 'Allan Scherr em sua estação de trabalho no MIT.',
                 imageCaption: 'Allan Scherr em sua estação de trabalho do MIT',
                 imagePosition: 'left',
                 imageFit: "cover",
@@ -386,6 +409,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'darwin',
                 layout: "full-image",
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/94/IBM_7090_computer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imageAlt: 'Computador IBM 7090, máquina em que o programa Darwin era executado.',
                 imageCaption: 'IBM 7090, onde o Darwin rodava',
                 title: 'Darwin e programas em combate',
                 year: '1961',
@@ -397,6 +421,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'darwin',
                 layout: "full-image",
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/9/94/IBM_7090_computer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original'},
+                imageAlt: 'Computador IBM 7090, máquina em que o programa Darwin era executado.',
                 camera: {
                     desktop: {
                         scale: 1.2, focusX: 0, focusY: 0
@@ -420,6 +445,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'crypto-ag',
                 layout: "full-image",
                 image: {uri: 'https://img2.bonhams.com/image?src=Images/live/2021-10/01/25052367-4-1.jpg'},
+                imageAlt: 'Máquina de cifra Hagelin CX-52, vendida pela empresa suíça Crypto AG.',
                 imageCaption: 'Hagelin CX-52, vendida pelo Crypto AG',
                 text: 'Essa disputa teve reflexos diretos no Brasil. Na época, a Marinha brasileira possuía cerca de 60 máquinas de criptografia, e o Exército buscava comprar 500 novos equipamentos cifradores da empresa suíça [[crypto-ag|Crypto AG]], famosa pela neutralidade e confiabilidade de suas máquinas. No entanto, os Estados Unidos barraram a importação de componentes americanos necessários para a venda.',
                 isBrazil: true
@@ -429,6 +455,7 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'crypto-ag',
                 layout: "full-image",
                 image: {uri: 'https://img2.bonhams.com/image?src=Images/live/2021-10/01/25052367-4-1.jpg'},
+                imageAlt: 'Máquina de cifra Hagelin CX-52, vendida pela empresa suíça Crypto AG.',
                 camera: {
                     desktop: {
                         scale: 1.5, focusX: 0, focusY: 0
@@ -444,6 +471,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '6',
                 layout: "split",
                 image: {uri: 'https://biblioteca.ibge.gov.br/visualizacao/fotografias/GEBIS%20-%20RJ/aei27998.jpg'},
+                imageAlt: 'Mesa de controle do computador UNIVAC 1105, usado no censo brasileiro de 1960.',
                 imageCaption: 'Mesa de controle UNIVAC-1105, usado  no censo de 1960',
                 title: 'Os primeiros Mainframes no Brasil',
                 text: 'Paralelamente às questões militares, a computação moderna começava a se estruturar, também, no Brasil. Entre o final dos anos 50 e o início dos anos 60, chegaram ao país os primeiros grandes [[mainframe|mainframes]], como o UNIVAC 1105 instalado no IBGE, e o IBM 1620 na USP.',
@@ -460,6 +488,7 @@ export const SECOES: Record<string, SectionData> = {
                 id: '7',
                 layout: "split",
                 image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/d/d6/A_sketch_of_the_ARPANET_in_December_1969.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'},
+                imageAlt: 'Rascunho à mão da ARPANET em dezembro de 1969, com os quatro primeiros nós da rede.',
                 imageCaption: 'Rascunho da ARPANET em dezembro de 1969',
                 year: '1969',
                 title: 'ARPANET',
