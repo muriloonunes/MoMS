@@ -1015,7 +1015,211 @@ export const SECOES: Record<string, SectionData> = {
         code: 'SEÇÃO 05',
         period: '2010 – Presente',
         title: 'Era Digital e Inteligência Artificial',
-        introText: '',
-        steps: []
+        coverImage: {uri: 'https://www.hilti.com.br/content/hilti/W2/BR/pt/business/business/engineering/energy-and-industry-solutions/data-center/_jcr_content/cta/image.coreimg.png/1694149363266/224160-shutterstock-495697993-2.png'},
+        introText: 'A partir de 2010, a computação passou por uma profunda mudança: deixou de ser apenas um aparelho em cima de uma mesa e se tornou onipresente. Com a popularização dos smartphones, a migração de empresas inteiras para a computação em nuvem e a conexão de câmeras, carros e eletrodomésticos à rede (a Internet das Coisas), a linha entre o mundo físico e o digital praticamente desapareceu.',
+        extraText: 'Agora, os ataques cibernéticos deixam de ser ações isoladas e se tornam uma indústria global profissionalizada, e a própria Inteligência Artificial entra nos dois lados do campo de batalha.',
+        steps: [
+            {
+                id: '1',
+                layout: 'text-only',
+                year: 'ANOS 2010',
+                title: 'A criptografia vira arma',
+                text: 'Ao longo do museu, vimos a criptografia evoluir para proteger segredos militares, bancários e pessoais. Nos anos 2010, porém, os cibercriminosos inverteram essa lógica: os algoritmos de criptografia tornaram-se tão fortes e inquebráveis que passaram a ser usados como armas contra os próprios donos dos dados.\n\nNasceu assim a era dos [[ransomware|Ransomwares]] (do inglês ransom, resgate). Esse tipo de [[malware|malware]] invade um computador ou rede corporativa, embaralha todos os arquivos com criptografia forte e exige o pagamento de um resgate em troca da chave que libera os dados. Geralmente, esse pagamento é solicitado em [[criptomoeda|criptomoedas]] difíceis de rastrear.',
+                isBrazil: false
+            },
+            {
+                id: '1.1',
+                sequenceId: 'ransomware',
+                layout: 'split',
+                image: {uri: 'https://threatresearch.ext.hp.com/wp-content/uploads/2017/05/wannacry_05-1024x774.png'},
+                imagePosition: 'right',
+                imageCaption: 'Tela de resgate do ransomware WannaCry (2017)',
+                year: '2017',
+                title: 'WannaCry',
+                text: 'O maior exemplo desse tipo de ataque ocorreu em maio de 2017, com o WannaCry. Explorando uma falha crítica no Windows que havia vazado de ferramentas da própria agência de inteligência americana ([[nsa|NSA]]), o WannaCry se espalhou automaticamente pela internet como um [[worm|worm]] e criptografou centenas de milhares de computadores em mais de 150 países em poucas horas, fazendo cerca de 200 mil vítimas. Hospitais inteiros do sistema público de saúde britânico (NHS) precisaram cancelar cirurgias e voltar a usar papel e caneta, enquanto fábricas, universidades e empresas de telecomunicações pararam completamente. No Brasil, o Itamaraty e o Tribunal de Justiça de São Paulo ficaram fora do ar.',
+                isBrazil: false
+            },
+            {
+                id: '1.2',
+                sequenceId: 'ransomware',
+                layout: 'split',
+                image: {uri: 'https://securityoutlines.cz/wp-content/uploads/Untitled-design-1.png  '},
+                imagePosition: 'right',
+                imageFit: "cover",
+                imageCaption: 'Tela do ataque NotPetya (2017)',
+                year: '2017',
+                title: 'NotPetya',
+                text: 'Apenas um mês depois, em junho de 2017, o NotPetya elevou ainda mais a gravidade do cenário: disfarçado de [[ransomware|ransomware]] comum, ele não possuía uma chave real de recuperação dos dados. Seu objetivo era destruir irreversivelmente os sistemas afetados em meio a tensões geopolíticas no Leste Europeu, paralisando operações globais de multinacionais como a gigante de transporte marítimo Maersk.',
+                isBrazil: false
+            },
+            {
+                id: '2',
+                layout: 'text-only',
+                year: 'ANOS 2010',
+                title: 'O fim do "castelo e fosso"',
+                text: 'Por décadas, a segurança das empresas baseou-se no modelo de "castelo e fosso": colocavam um [[firewall|firewall]] na entrada da rede e presumia-se que qualquer pessoa ou computador que já estivesse dentro do escritório era confiável. Porém, com a migração de sistemas para a [[computacao-nuvem|nuvem]], o trabalho remoto e o uso de smartphones corporativos, deixou de existir uma fronteira física entre o "dentro" e o "fora" da empresa.',
+                isBrazil: false
+            },
+            {
+                id: '2.1',
+                sequenceId: 'zero-trust',
+                layout: 'split',
+                image: {uri: 'https://miro.medium.com/v2/1*tixdL7vwFcxWhcTdgMJgWg.png'},
+                imagePosition: 'left',
+                imageCaption: 'Logotipo criado para a vulnerabilidade Heartbleed (2014)',
+                imageAspectRatio: 1.4,
+                imageFit: "cover",
+                year: '2014',
+                title: 'Heartbleed',
+                text: 'Ao mesmo tempo, até os pilares mais confiáveis da internet revelaram brechas graves. Em 2014, a descoberta da falha [[heartbleed|Heartbleed]] no protocolo OpenSSL (justamente a tecnologia responsável pelo ícone do "cadeado" que protege sites e bancos) expôs que um simples erro de programação permitia ler silenciosamente senhas e chaves secretas da memória de servidores em toda a web.',
+                isBrazil: false
+            },
+            {
+                id: '2.2',
+                sequenceId: 'zero-trust',
+                layout: 'split',
+                image: {uri: 'https://www.gov.br/gsi/pt-br/seguranca-da-informacao-e-cibernetica/osic/imagem2-osic-11-23.png/@@images/0e2765a8-acd2-450d-a179-be1f84577356.png'},
+                imagePosition: 'left',
+                imageCaption: 'Autenticação multifator (MFA) e arquitetura Zero-Trust',
+                year: 'ANOS 2010 – PRESENTE',
+                title: 'Zero-Trust e MFA',
+                text: 'Para se ajustar a essa nova realidade, de um mundo sem fronteiras físicas e sujeito a falhas ocultas, surgiu a arquitetura [[zero-trust|Zero-Trust]] (Confiança Zero), cujo princípio é "nunca confie, sempre verifique". Em vez de liberar acesso total apenas porque alguém está conectado ao Wi-Fi da empresa, o sistema verifica continuamente a identidade do usuário, se o aparelho é seguro e qual dado ele tenta acessar. Nesse modelo, a [[mfa|autenticação multifator (MFA)]], que exige algo que você sabe (senha), algo que você tem (token no celular) ou algo que você é (biometria), tornou-se a principal barreira para impedir invasões mesmo quando uma senha vaza.',
+                isBrazil: false
+            },
+            {
+                id: '3',
+                layout: 'text-only',
+                year: '2012 – 2018',
+                title: 'Segurança vira lei no Brasil',
+                text: 'Na década de 2010, o debate sobre segurança no Brasil deixou de ser puramente técnico e entrou de vez na legislação e nos direitos dos cidadãos, impulsionado por três episódios históricos:',
+                isBrazil: true
+            },
+            {
+                id: '3.1',
+                sequenceId: 'leis-brasil',
+                layout: 'split',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/e/e4/Congresso_do_Brasil.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original'},
+                imagePosition: 'right',
+                imageCaption: 'Congresso Nacional, em Brasília',
+                year: '2012',
+                title: 'Lei Carolina Dieckmann',
+                text: 'Em maio de 2012, a atriz Carolina Dieckmann teve seu computador invadido e 36 fotos íntimas foram roubadas, sofrendo tentativas de extorsão antes que as imagens fossem divulgadas na internet. A situação gerou intenso debate jurídico sobre a remoção de conteúdos na rede e evidenciou uma falha na legislação brasileira, que ainda não punia especificamente a invasão de dispositivos informáticos. Como resposta, ainda em 2012, foi sancionada a Lei Carolina Dieckmann, tornando-se o primeiro marco penal brasileiro voltado diretamente a crimes cibernéticos.',
+                isBrazil: true
+            },
+            {
+                id: '3.2',
+                sequenceId: 'leis-brasil',
+                layout: 'split',
+                image: {uri: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Libreplanet_2016_-_Edward_Snowden_Keynote.png/1280px-Libreplanet_2016_-_Edward_Snowden_Keynote.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail'}, // Sugestão: foto de Edward Snowden (Wikimedia) ou sanção do Marco Civil no NETmundial (2014)
+                imagePosition: 'right',
+                imageCaption: 'Edward Snowden',
+                imageFit: "cover",
+                year: '2013 – 2014',
+                title: 'Marco Civil da Internet',
+                text: 'No ano seguinte, em junho de 2013, [[edward-snowden|Edward Snowden]], ex-analista terceirizado da [[nsa|NSA]], vazou uma série de documentos que revelavam um esquema de espionagem dos Estados Unidos em diversos países, incluindo o Brasil: computadores da Petrobras e a conta de e-mail pessoal da então presidenta, Dilma Rousseff, estavam sendo vigiados. Isso serviu como um catalisador para a aprovação, em 2014, do [[marco-civil|Marco Civil da Internet]], uma espécie de Constituição da Internet, que estabelece princípios de neutralidade de rede, privacidade e direitos e deveres para usuários e provedores.',
+                isBrazil: true
+            },
+            {
+                id: '3.3',
+                sequenceId: 'leis-brasil',
+                layout: 'split',
+                image: {uri: 'https://www.hollywoodreporter.com/wp-content/uploads/2018/04/gettyimages-944357082_copy_-_h_2018.jpg?w=1296&h=730&crop=1'},
+                imagePosition: 'right',
+                imageFit: "cover",
+                imageCaption: 'Zuckerberg depondo sobre o caso Cambridge Analytica (2018)',
+                year: '2018',
+                title: 'LGPD',
+                text: 'Em 2018, veio a público o escândalo da consultoria política Cambridge Analytica, que coletou indevidamente dados pessoais de dezenas de milhões de usuários do Facebook para perfilamento psicológico e direcionamento de campanhas eleitorais nos Estados Unidos e no Reino Unido. O caso despertou um alerta mundial sobre o uso abusivo de dados pessoais e impulsionou a aprovação da [[lgpd|LGPD (Lei Geral de Proteção de Dados)]] no Brasil, exigindo consentimento transparente para a coleta de informações e garantindo aos cidadãos o direito de consultar, corrigir e excluir seus dados.',
+                isBrazil: true
+            },
+            {
+                id: '4',
+                layout: 'text-only',
+                year: 'ANOS 2020',
+                title: 'A IA nos dois lados da briga',
+                text: 'Com o avanço da [[ia-generativa|inteligência artificial generativa]] e do aprendizado de máquina, a disputa entre atacantes e defensores entrou em uma nova escala de velocidade e sofisticação.\n\nPor um lado, algoritmos de IA tornaram-se essenciais para analisar bilhões de eventos simultâneos em redes corporativas e bancárias para identificar padrões anormais e bloquear ataques em tempo real antes que um analista humano pudesse agir.',
+                isBrazil: false
+            },
+            {
+                id: '4.1',
+                sequenceId: 'ia-ataques',
+                layout: 'split',
+                image: {uri: 'https://developers.google.com/static/ml-kit/vision/face-mesh-detection/images/face_mesh_overview.png'},
+                imagePosition: 'left',
+                imageAspectRatio: 1.5,
+                imageFit: "cover",
+                imageCaption: 'Clonagem de rosto por Inteligência Artificial',
+                year: 'ANOS 2020',
+                title: 'Phishing e Deepfakes',
+                text: 'Por outro, ela também deu novas ferramentas aos atacantes:\n\n• Engenharia Social Personalizada: Modelos de linguagem passaram a redigir e-mails e mensagens de [[phishing|phishing]] impecáveis, sem erros gramaticais e adaptados ao contexto profissional ou pessoal de cada vítima.\n\n• [[deepfake|Deepfakes]] de Voz e Vídeo: Com poucos segundos de áudio ou imagem extraídos de redes sociais, criminosos passaram a clonar a voz e o rosto de familiares ou executivos para aplicar golpes financeiros por telefone e videoconferência.',
+                isBrazil: false
+            },
+            {
+                id: '4.2',
+                sequenceId: 'ia-ataques',
+                layout: 'split',
+                image: {uri: 'https://chatjuridico.com.br/assets/images/blog/prompt-injection-como-funciona-ataque-ia-juridica.png'},
+                imagePosition: 'left',
+                imageCaption: 'Esquema de um ataque de Prompt Injection',
+                year: 'ANOS 2020',
+                title: 'Prompt Injection',
+                text: 'Ataques aos Próprios Modelos ([[prompt-injection|Prompt Injection]]): Pesquisadores descobriram novas vulnerabilidades exclusivas da era da IA, nas quais instruções maliciosas escondidas em textos ou sites enganam assistentes virtuais para fazê-los vazar dados confidenciais ou executar ações não autorizadas.',
+                isBrazil: false
+            },
+            {
+                id: '5',
+                sequenceId: 'pix-cm',
+                layout: 'split',
+                image: {uri: 'https://nac.cni.com.br/blog/wp-content/uploads/2021/04/pix-1.jpeg'},
+                imagePosition: 'right',
+                imageAspectRatio: 1.66,
+                imageFit: "cover",
+                imageCaption: 'Sistema de pagamentos instantâneos PIX, do Banco Central',
+                year: '2020',
+                title: 'A segurança por trás do PIX',
+                text: 'Se nos anos 2000 os bancos brasileiros precisaram criar tokens e módulos de proteção contra trojans, em novembro de 2020 o PIX — lançado pelo Banco Central — transformou novamente o sistema financeiro brasileiro ao permitir transferências instantâneas 24 horas por dia. Para operar com segurança, o sistema foi construído sobre uma rede financeira própria, isolada da internet pública, utilizando [[criptografia-ponta-a-ponta|criptografia de ponta a ponta]], certificados digitais para todas as instituições participantes e motores antifraude baseados em análise comportamental.',
+                isBrazil: true
+            },
+            {
+                id: '5.1',
+                sequenceId: 'pix-cm',
+                layout: 'split',
+                image: require('@/assets/images/diagrama-supply-chain.png'),
+                imagePosition: 'right',
+                imageCaption: 'Ataque à cadeia de suprimentos no ecossistema financeiro',
+                year: '2020 – 2025',
+                title: 'MED e o caso C&M Software',
+                text: 'Contudo, a própria instantaneidade e popularidade do sistema impulsionaram uma nova onda de golpes baseados em [[engenharia-social|engenharia social]], levando à criação de mecanismos como o MED (Mecanismo Especial de Devolução) e limites personalizados de transação. Além disso, o sistema financeiro demonstrou um desafio moderno conhecido como [[supply-chain-attack|ataque à cadeia de suprimentos (supply chain attack)]]: em 2025, criminosos exploraram credenciais de acesso na C&M Software, uma empresa provedora de tecnologia que conecta instituições financeiras e fintechs ao ambiente do Banco Central, para desviar cerca de R$ 800 milhões via PIX, provando que a segurança de um ecossistema inteiro depende também da proteção de seus fornecedores conectados.',
+                isBrazil: true
+            },
+            {
+                id: '6',
+                sequenceId: 'quantica',
+                layout: 'full-image',
+                image: {uri: 'https://www.quantamagazine.org/wp-content/uploads/2019/07/QuantumSupremacy-2880x1220_HPB.jpg'},
+                imageCaption: 'Computador quântico',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: '2024 – FUTURO',
+                title: 'Computação Quântica',
+                text: 'Na linha de chegada da trilha do museu, olhamos para o próximo grande desafio que está surgindo nos ambientes de pesquisa: a computação quântica. Enquanto os computadores tradicionais processam bits (0 ou 1), os computadores quânticos utilizam [[qubit|qubits]], capazes de realizar cálculos matemáticos específicos em uma velocidade exponencialmente maior.',
+                isBrazil: false
+            },
+            {
+                id: '6.1',
+                sequenceId: 'quantica',
+                layout: 'full-image',
+                image: {uri: ''},
+                camera: {scale: 1.25, focusX: 0.3, focusY: -0.5},
+                year: '2024 – FUTURO',
+                text: 'Quando computadores quânticos de grande escala se tornarem realidade, eles serão capazes de quebrar em poucos minutos a [[criptografia-assimetrica|criptografia de chave pública]] (como o [[rsa|RSA]]), a mesma base matemática criada nos anos 1970 que protege hoje os bancos, o comércio eletrônico e os segredos de Estado. Para evitar um colapso futuro da privacidade global, cientistas e órgãos internacionais já estão implementando a [[criptografia-pos-quantica|Criptografia Pós-Quântica (PQC)]], e em 13 de agosto de 2024 o instituto norte-americano [[nist|NIST]] aprovou os três primeiros padrões dessa nova criptografia, projetados para resistir tanto aos supercomputadores atuais quanto às máquinas quânticas do amanhã, garantindo que a corrida histórica entre criar segredos e quebrá-los continue evoluindo.',
+                isBrazil: false
+            },
+        ],
+        sources: [
+            {
+                label: 'Why did WannaCry spread so quickly? | TI INSIDE Online',
+                url: 'https://www.tiinside.com.br/en/31/05/2017/why-did-wannacry-spread-so-quickly/'
+            }
+        ]
     }
 }
