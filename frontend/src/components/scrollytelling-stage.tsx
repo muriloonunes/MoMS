@@ -251,7 +251,10 @@ export function ScrollytellingStage({
             <TopHud
                 section={section}
                 isDesktop={isDesktop}
+                prevSectionId={prevSectionId}
+                nextSectionId={nextSectionId}
                 onBackHome={onBackHome}
+                onSelectSection={onSelectSection}
                 progressBarStyle={progressBarStyle}
             />
 
