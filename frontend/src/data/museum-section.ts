@@ -773,8 +773,242 @@ export const SECOES: Record<string, SectionData> = {
         code: 'SEÇÃO 04',
         period: '1990 – 2010',
         title: 'Internet e Conectividade',
-        introText: '',
-        steps: []
+        coverImage: {uri: 'https://www.techspot.com/images2/news/bigimage/2025/05/2025-05-18-image-6.jpg'},
+        introText: 'Com o surgimento da World Wide Web no início dos anos 90 e a popularização dos sistemas com interface gráfica, como o Windows 95, a internet chegou às casas, bancos e empresas do mundo todo.',
+        extraText: 'Apesar disso, conectar bilhões de máquinas na mesma rede aberta trouxe uma consequência imediata: as vulnerabilidades deixaram de afetar locais isolados e passaram a ameaçar a economia global, sistemas financeiros e até a infraestrutura de países inteiros.',
+        steps: [
+            {
+                id: '1',
+                sequenceId: 'pgp-aes',
+                layout: 'split',
+                image: {uri: 'https://i.insider.com/56c7311bdd08958f6d8b459a?width=1200&format=jpeg'},
+                imagePosition: 'left',
+                imageCaption: 'Phil Zimmermann, criador do PGP',
+                year: '1991',
+                title: 'A criptografia chega ao cidadão',
+                text: 'Até o início dos anos 1990, a criptografia forte era restrita aos governos e a grandes corporações. Isso mudou em 1991, quando o programador americano Phil Zimmermann lançou o [[pgp|PGP (Pretty Good Privacy)]] em formato de software livre. Motivado pelo ativismo em defesa da privacidade contra a vigilância governamental nos meios eletrônicos, Zimmermann combinou as [[criptografia-simetrica|criptografias simétricas]] e [[criptografia-assimetrica|assimétricas]] para que qualquer pessoa pudesse cifrar seus e-mails e arquivos pessoais.\n\nO software se espalhou tão rápido que o governo dos EUA chegou a investigar Zimmermann por "exportação ilegal de armamentos", já que algoritmos criptográficos fortes eram classificados legalmente como armas de guerra na época.',
+                isBrazil: false
+            },
+            {
+                id: '1.1',
+                sequenceId: 'pgp-aes',
+                layout: 'split',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Board300.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'}, // Sugestão: EFF DES Cracker ("Deep Crack", 1998) ou diagrama do AES
+                imagePosition: 'left',
+                imageCaption: 'Placa do computador que conseguiu quebrar o DES',
+                imageFit: 'cover',
+                year: '2001',
+                title: 'Do DES ao AES',
+                text: 'Ao mesmo tempo, a criptografia que já era usada precisava evoluir. O antigo padrão [[des|DES]], criado nos anos 70, utilizava uma chave muito curta para o poder dos computadores dos anos 1990, e podia ser quebrado em menos de um dia. Para resolver isso, em 2001 foi adotado o [[aes|AES (Advanced Encryption Standard)]], um algoritmo muito mais robusto e que exige um poder computacional inalcançável hoje em dia para ser quebrado. O AES é usado até hoje em redes Wi-Fi, aplicativos de mensagem e sistemas financeiros.',
+                isBrazil: false
+            },
+            {
+                id: '2',
+                layout: 'split',
+                image: {uri: 'https://miro.medium.com/v2/resize:fit:1200/1*X3kq17HkF62SMyasAwiR7Q.png'},
+                imagePosition: 'right',
+                imageCaption: 'Ícone do cadeado exibido nos navegadores',
+                year: '1994',
+                title: 'Blindando a rede',
+                text: 'Para que lojas virtuais e bancos pudessem operar na internet sem que senhas e números de cartão de crédito fossem interceptados no caminho, a [[criptografia-assimetrica|criptografia de chave pública]] criada nos anos 1970 foi aplicada aos navegadores. Em 1994, a Netscape desenvolveu o protocolo [[ssl-tls|SSL (Secure Sockets Layer)]], que mais tarde evoluiria para o TLS. Na prática, ele criava um túnel protegido entre o computador do usuário e o site acessado, inaugurando o famoso ícone do cadeado nos navegadores e garantindo que os dados trafegassem de forma criptografada. Paralelamente a isso, as empresas passaram a adotar [[firewall|Firewalls]], que filtram o tráfego de rede e bloqueiam conexões e acessos suspeitos ou não autorizados.',
+                isBrazil: false
+            },
+            {
+                id: '3',
+                sequenceId: 'mitnick',
+                layout: 'split',
+                image: {uri: 'https://www.washingtonpost.com/wp-apps/imrs.php?src=https://cloudfront-us-east-1.images.arcpublishing.com/wapo/MOMQC6Z7I6USUOLMD2MNNW3THE.JPG&w=1440&impolicy=high_res'},
+                imagePosition: "left",
+                imageCaption: 'Kevin Mitnick em 2000, após ser solto da prisão',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: '1995',
+                title: 'Engenharia social',
+                text: 'Enquanto as empresas investiam em [[firewall|firewalls]] e criptografia, um caso mostrou que a parte mais vulnerável de um sistema não é o computador, mas as pessoas que o usam. Em 1995, após anos foragido, o hacker americano [[kevin-mitnick|Kevin Mitnick]] foi capturado pelo FBI, após invadir sistemas de gigantes das telecomunicações e empresas de tecnologia, como a Motorola e a Nokia, e roubar códigos-fonte e segredos industriais.',
+                isBrazil: false
+            },
+            {
+                id: '3.1',
+                sequenceId: 'mitnick',
+                layout: 'split',
+                image: {uri: 'https://www.washingtonpost.com/wp-apps/imrs.php?src=https://cloudfront-us-east-1.images.arcpublishing.com/wapo/MOMQC6Z7I6USUOLMD2MNNW3THE.JPG&w=1440&impolicy=high_res'},
+                imagePosition: "left",
+                camera: {scale: 1.9, focusX: 0.15, focusY: -0.5},
+                text: 'O principal destaque disso foi que ele entrava nesses sistemas não por força bruta, mas usando os funcionários das próprias empresas. Mitnick ligava fingindo ser um técnico de suporte, um gerente ou um colega de outro departamento e, usando lábia, urgência e conhecimento do jargão da empresa, convencia os funcionários a revelarem senhas ou executarem comandos. Esse caso popularizou mundialmente o termo [[engenharia-social|engenharia social]]: a arte de manipular psicologicamente pessoas para que entreguem informações.',
+                isBrazil: false
+            },
+            {
+                id: '4',
+                sequenceId: 'chernobyl',
+                layout: 'full-image',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/a/a1/ROCKY-518HV_-_Atmel_AT29C010A_with_Award_BIOS-2381.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'},
+                imageCaption: 'Chip de BIOS em placa-mãe da década de 1990',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: '1998',
+                title: 'Chernobyl (CIH)',
+                text: 'Até o final da década de 90, existia um consenso de que um [[virus-computador|vírus de computador]], por pior que fosse, poderia apenas apagar arquivos ou formatar o disco rígido, mas nunca danificar fisicamente a máquina. Esse mito foi quebrado em junho de 1998 pelo vírus CIH, também chamado de Chernobyl, por ativar seu ataque no dia 26 de abril, aniversário do acidente nuclear, criado pelo estudante taiwanês Chen Ing-hau.',
+                isBrazil: false
+            },
+            {
+                id: '4.1',
+                sequenceId: 'chernobyl',
+                layout: 'full-image',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/a/a1/ROCKY-518HV_-_Atmel_AT29C010A_with_Award_BIOS-2381.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'},
+                camera: {scale: 1.45, focusX: 0, focusY: 0},
+                text: 'O vírus foi projetado para o Windows 95 e 98 e explorava uma brecha no sistema para alcançar a [[bios|BIOS]] da placa-mãe. Como a BIOS é o que faz o computador ligar e reconhecer seus componentes básicos, milhões de máquinas pelo mundo pararam de ligar e ficaram completamente inoperantes até que o chip fosse substituído em uma assistência técnica. Esse incidente forçou os fabricantes de hardware a criarem travas físicas e proteções de gravação nos chips de inicialização.',
+                isBrazil: false
+            },
+            {
+                id: '5',
+                layout: 'text-only',
+                year: '1995 – 1997',
+                title: 'Governança e segurança no Brasil',
+                text: 'No Brasil, a abertura da internet comercial em 1995 exigiu uma resposta rápida para organizar e proteger a rede nacional. Ainda nesse ano, foi criado o [[cgi-br|CGI.br (Comitê Gestor da Internet no Brasil)]], estabelecendo um modelo pioneiro de governança multissetorial, e, dois anos depois, inspirado no modelo do [[cert|CERT]] americano, o [[cert-br|CERT.br (Centro de Estudos, Resposta e Tratamento de Incidentes de Segurança no Brasil)]], responsável por monitorar ataques, emitir alertas e coordenar respostas a incidentes cibernéticos em território nacional.',
+                isBrazil: true
+            },
+            {
+                id: '5.1',
+                layout: 'split',
+                image: require('@/assets/images/urna.jpg'),
+                imagePosition: 'left',
+                imageCaption: 'Urna eletrônica brasileira',
+                imageFit: "cover",
+                year: '1996 – 2009',
+                title: 'Urna eletrônica',
+                text: 'Nessa mesma época, em 1996, o Tribunal Superior Eleitoral (TSE) estreou nas eleições municipais a urna eletrônica brasileira. Projetada para funcionar de forma totalmente desconectada da internet, ela sequer possui entradas para uma conexão cabeada ou sem fio. Para garantir que nenhum voto seja adulterado e que o software instalado nela seja o oficial, ela utiliza camadas de criptografia e [[assinatura-digital|assinatura digital]] em todos os seus programas e mídias: caso algo não bata ou não seja reconhecido, ela sequer liga! Em 2002, seu código-fonte foi aberto para inspeção e houve o primeiro Teste de Integridade, e em 2009 foram instituídos os Testes Públicos de Segurança, para que investigadores e especialistas tentassem encontrar vulnerabilidades antes das eleições.',
+                isBrazil: true
+            },
+            {
+                id: '6',
+                layout: 'text-only',
+                title: 'A era dos vírus por e-mail',
+                text: 'Na virada do milênio, o e-mail já fazia parte da rotina de milhões de pessoas e se tornou o veículo perfeito para vírus que misturavam automação com [[engenharia-social|engenharia social]].',
+                isBrazil: false
+            },
+            {
+                id: '6.1',
+                sequenceId: 'email-worms',
+                layout: 'split',
+                image: {uri: 'https://cyberhoot.com/wp-content/uploads/2020/02/virus_melisa.jpg'},
+                imagePosition: 'right',
+                imageCaption: 'E-mail infectado pelo vírus Melissa',
+                year: '1999',
+                title: 'Melissa',
+                text: 'Em março de 1999, o [[macro-virus|macro vírus]] Melissa começou a se espalhar através de documentos do Microsoft Word. Quando um arquivo infectado era aberto, o vírus usava o Outlook para enviar cópias de si mesmo para os primeiros 50 da lista de contatos. Como o e-mail parecia vir de alguém conhecido, as pessoas abriam o documento sem desconfiar. O Melissa não apagava dados, mas gerou um volume de e-mails tão grande que sobrecarregou e derrubou servidores, travou cerca de um milhão de contas e fez com que algumas organizações suspendessem seu serviço de e-mail. O FBI estimou que os custos de limpeza e de reparo do vírus alcançaram os US$ 80 milhões.',
+                isBrazil: false
+            },
+            {
+                id: '6.2',
+                sequenceId: 'email-worms',
+                layout: 'split',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Loveletter-wurm.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'},
+                imagePosition: 'right',
+                imageCaption: 'E-mail do worm ILOVEYOU',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: '2000',
+                title: 'ILOVEYOU',
+                text: 'No ano seguinte, em maio de 2000, o ILOVEYOU usou a mesma ideia, mas com uma escala sem precedentes. Ele chegava por e-mail disfarçado como uma carta de amor com o anexo LOVE-LETTER-FOR-YOU.TXT.vbs. O vírus explorava uma configuração padrão do Windows que ocultava a última extensão do arquivo (o .vbs, nesse caso), e fazia parecer que era apenas um arquivo comum de texto, quando, na verdade, .vbs é um script executável.',
+                isBrazil: false
+            },
+            {
+                id: '6.3',
+                sequenceId: 'email-worms',
+                layout: 'split',
+                image: {uri: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Loveletter-wurm.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'},
+                imagePosition: 'right',
+                text: 'Ao clicar no anexo, a vítima executava código que destruía fotos, músicas e documentos locais, e, em seguida, enviava uma cópia de si mesmo para TODOS os contatos do Outlook do usuário. Em poucas horas, infectou cerca de 45 milhões de computadores, paralisou os sistemas de e-mail do Pentágono e do Parlamento Britânico e gerou prejuízos estimados em até US$ 10 bilhões.',
+                isBrazil: false
+            },
+            {
+                id: '7',
+                sequenceId: 'bonzibuddy',
+                layout: 'split',
+                image: {uri: 'https://abandonware.online/cdn/shop/files/hero-image.fill.size_1200x900.v1623762960.png?v=1727450057&width=1445'},
+                imagePosition: 'left',
+                imageCaption: 'BonziBuddy na área de trabalho do Windows',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: '1999',
+                title: 'BonziBuddy',
+                text: 'Conforme a internet crescia, o objetivo de muitos programas maliciosos mudou: em vez de destruir arquivos ou travar servidores, tornou-se mais lucrativo espionar silenciosamente o usuário e exibir anúncios forçados, dando origem à era dos [[adware|adwares]] e [[spyware|spywares]].\n\nO maior exemplo dessa fase foi o BonziBuddy, lançado em 1999. Inspirado nos assistentes virtuais que já existiam, como o Clippy do Microsoft Office, e os personagens do Microsoft Bob, o BonziBuddy se apresentava como um gorila roxo simpático que ficava na área de trabalho e falava com o usuário, contava piadas e prometia ajudar na navegação e nos downloads.',
+                isBrazil: false
+            },
+            {
+                id: '7.1',
+                sequenceId: 'bonzibuddy',
+                layout: 'split',
+                image: {uri: 'https://abandonware.online/cdn/shop/files/hero-image.fill.size_1200x900.v1623762960.png?v=1727450057&width=1445'},
+                imagePosition: 'left',
+                camera: {scale: 1.2, focusX: 0.18, focusY: 0},
+                text: 'Porém, por trás dessa aparência inofensiva, o software monitorava os hábitos de navegação, coletava informações pessoais sem consentimento e instalava programas indesejados, tornando-se um caso clássico de como interfaces amigáveis podem mascarar programas espiões.',
+                isBrazil: false
+            },
+            {
+                id: '8',
+                sequenceId: 'trojans-brasil',
+                layout: 'split',
+                image: {uri: 'https://miro.medium.com/v2/1*FQpJnQJ_vicLNFSCcf7gfg.jpeg'},
+                imagePosition: 'right',
+                imageCaption: 'Dispositivo gerador de senhas temporárias (token bancário)',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: 'ANOS 2000 – 2009',
+                title: 'Trojans bancários no Brasil',
+                text: 'Como os bancos brasileiros digitalizaram suas operações muito cedo, impulsionados pela necessidade de agilidade financeira após décadas de inflação alta, o país também se tornou um alvo do cibercrime financeiro. No início dos anos 2000, surgiram os primeiros [[trojan|trojans]] bancários nacionais: programas disfarçados de arquivos comuns que ficavam dormentes no computador e só ativavam quando a vítima acessava o site de um banco, capturando o que era digitado no teclado ou exibindo telas falsas para roubar senhas e transferir dinheiro.',
+                isBrazil: true
+            },
+            {
+                id: '8.1',
+                sequenceId: 'trojans-brasil',
+                layout: 'split',
+                image: {uri: 'https://www.santander.com.br/portal/gsb/img/img_tudo_08.gif'},
+                imagePosition: 'right',
+                imageCaption: 'Teclado virtual usado pelos bancos para evitar que trojans lessem o teclado físico.',
+                text: 'Em 2009, relatórios internacionais já apontavam o Brasil como um dos maiores focos globais desse tipo de ameaça. Para conter os ataques, os bancos brasileiros lideraram a adoção mundial de teclados virtuais na tela, dispositivos geradores de senhas temporárias (tokens) e módulos de proteção instalados no computador (como o conhecido G-Buster / Warsaw), que criavam uma blindagem isolada no navegador durante o acesso bancário.',
+                isBrazil: true
+            },
+            {
+                id: '9',
+                layout: 'text-only',
+                year: '2007',
+                title: 'Estônia sob ataque',
+                text: 'Após uma crise diplomática com a Rússia, em 2007, por causa da remoção de um monumento soviético, a Estônia, que era um dos países mais digitalizados do mundo, sofreu durante semanas uma onda de ataques coordenados de [[ddos|negação de serviço (DDoS)]], em que milhões de acessos simultâneos sobrecarregaram e tiraram do ar sites do parlamento, ministérios, bancos e jornais. Esse foi considerado o primeiro grande ataque cibernético direcionado contra a infraestrutura de um país inteiro.',
+                isBrazil: false
+            },
+            {
+                id: '9.1',
+                layout: 'full-image',
+                image: {uri: 'https://software.sonicwall.com/gav/conficker_world_map.png'},
+                imageFit: 'cover',
+                imageCaption: 'Mapa global de infecções do worm Conficker',
+                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                year: '2008',
+                title: 'Conficker',
+                text: 'No ano seguinte, em 2008, explorando uma falha no Windows, o [[worm|worm]] Conficker infectou entre 9 e 15 milhões de computadores em mais de 190 países, conectando-os em uma rede gigantesca controlada remotamente, chamada de [[botnet|botnet]]. Embora nunca tenha ativado um ataque realmente destrutivo no final, o Conficker demonstrou o poder de criar um supercomputador distribuído capaz de lançar ataques em massa ou enviar bilhões de mensagens de spam.',
+                isBrazil: false
+            },
+            {
+                id: '10',
+                layout: 'text-only',
+                year: '2010',
+                title: 'Stuxnet',
+                text: 'Se nos anos 90 o Chernobyl mostrou que um vírus podia inutilizar um computador doméstico, na virada para a década de 2010 a segurança digital atravessou uma linha que parecia intransponível: um código de computador causar destruição geopolítica no mundo real. Descoberto em 2010, o Stuxnet foi uma arma cibernética sofisticada desenvolvida para sabotar o programa nuclear do Irã, na usina de enriquecimento de urânio de Natanz.',
+                isBrazil: false
+            },
+            {
+                id: '10.1',
+                layout: 'split',
+                image: {uri: 'https://idsb.tmgrup.com.tr/ly/uploads/images/2021/04/12/107132.jpg'},
+                imageAspectRatio: 1.5,
+                imageFit: 'cover',
+                imageCaption: 'Usina de enriquecimento de urânio Natanz',
+                text: 'Como as instalações nucleares não eram conectadas à internet, o Stuxnet foi introduzido por meio de pen drives infectados e explorou quatro vulnerabilidades inéditas ([[zero-day|zero-days]]) no Windows até alcançar os [[clp|CLPs (Controladores Lógicos Programáveis)]] da Siemens que controlavam as centrífugas. Uma vez lá dentro, o [[malware|malware]] alterava silenciosamente a velocidade de rotação das máquinas até fazê-las vibrar e se destruírem fisicamente, enquanto enviava dados falsos aos monitores dos engenheiros para que tudo parecesse operar normalmente. O Stuxnet inaugurou oficialmente a era da guerra cibernética moderna e mostrou que infraestruturas críticas, como usinas de energia, redes elétricas e sistemas industriais, agora faziam parte do campo de batalha digital.',
+                isBrazil: false
+            },
+        ],
+        sources: [
+            {
+                label: 'ILOVEYOU: vírus clássico enviado por email completa 22 anos - Estadão',
+                url: 'https://www.estadao.com.br/tecmundo/ciberseguranca/238128-iloveyou-virus-classico-enviado-email-completa-22-anos/'
+            }
+        ]
     },
     '5': {
         sectionId: '5',
