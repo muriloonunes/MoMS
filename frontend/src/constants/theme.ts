@@ -18,7 +18,7 @@ export const Colors = {
     statusDanger: '#C94A4A',
     textPrimary: '#F2ECE4',
     textSecondary: '#A3968C',
-    textMuted: '#756A62',
+    textMuted: '#978B82',
     textInverse: '#14110F'
 } as const
 

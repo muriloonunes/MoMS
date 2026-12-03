@@ -2,8 +2,8 @@ import React from "react";
 import {ScrollView, StyleSheet, Text, View} from "react-native";
 import {Colors, Spacing} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
-import {GlossaryEntry} from "@/data/glossary";
-import {RichGlossaryText} from "@/components/glossary-overlay";
+import {GlossarySelectHandler, RichGlossaryText} from "@/components/glossary-overlay";
+import {useResponsive} from "@/hooks/use-responsive";
 import {BrazilFlagIcon} from "../brazil-flag-icon";
 import {sharedSlideStyles} from "../shared-styles";
 
@@ -24,9 +24,11 @@ export function TextOnlyStorySlide({
     step: StoryStep;
     pageHeight: number;
     isDesktop: boolean;
-    onOpenGlossary: (entry: GlossaryEntry, anchor?: { x: number; y: number }) => void;
+    onOpenGlossary: GlossarySelectHandler;
     onLeaveGlossary: () => void;
 }) {
+    const {fluid} = useResponsive();
+
     return (
         <View
             style={[
@@ -55,7 +57,7 @@ export function TextOnlyStorySlide({
 
                     {step.title && (
                         <View style={sharedSlideStyles.headingWithFlagRow}>
-                            <Text style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: 24, lineHeight: 30}]}>
+                            <Text accessibilityRole="header" style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: fluid(24, 30), lineHeight: fluid(30, 38)}]}>
                                 {step.title}
                             </Text>
                             {step.isBrazil && <BrazilFlagIcon size={22}/>}
@@ -66,7 +68,7 @@ export function TextOnlyStorySlide({
                         text={step.text}
                         style={[
                             sharedSlideStyles.editorialBodyText,
-                            isDesktop ? {fontSize: 18, lineHeight: 30} : {fontSize: 16, lineHeight: 25},
+                            isDesktop ? {fontSize: 18, lineHeight: 30} : {fontSize: fluid(16, 19), lineHeight: fluid(25, 30)},
                         ]}
                         isDesktop={isDesktop}
                         onSelectGlossary={onOpenGlossary}

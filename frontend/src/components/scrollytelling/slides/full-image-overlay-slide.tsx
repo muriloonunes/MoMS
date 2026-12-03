@@ -3,8 +3,8 @@ import {ScrollView, StyleSheet, Text, View} from "react-native";
 import {Info} from "lucide-react-native";
 import {Colors, Radii, Spacing, Typography} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
-import {GlossaryEntry} from "@/data/glossary";
-import {RichGlossaryText} from "@/components/glossary-overlay";
+import {GlossarySelectHandler, RichGlossaryText} from "@/components/glossary-overlay";
+import {useResponsive} from "@/hooks/use-responsive";
 import {BrazilFlagIcon} from "../brazil-flag-icon";
 import {sharedSlideStyles} from "../shared-styles";
 
@@ -27,9 +27,11 @@ export function FullImageOverlaySlide({
     step: StoryStep;
     pageHeight: number;
     isDesktop: boolean;
-    onOpenGlossary: (entry: GlossaryEntry, anchor?: { x: number; y: number }) => void;
+    onOpenGlossary: GlossarySelectHandler;
     onLeaveGlossary: () => void;
 }) {
+    const {fluid} = useResponsive();
+
     return (
         <View
             style={[
@@ -76,7 +78,9 @@ export function FullImageOverlaySlide({
                             text={step.text}
                             style={[
                                 styles.fullImageOverlayBodyText,
-                                isDesktop && styles.fullImageOverlayBodyTextDesktop,
+                                isDesktop
+                                    ? styles.fullImageOverlayBodyTextDesktop
+                                    : {fontSize: fluid(17, 21), lineHeight: fluid(25, 31)},
                             ]}
                             isDesktop={isDesktop}
                             onSelectGlossary={onOpenGlossary}
