@@ -1,5 +1,5 @@
 import React from "react";
-import {ScrollView, StyleSheet, Text, View} from "react-native";
+import {StyleSheet, Text, View} from "react-native";
 import {Info} from "lucide-react-native";
 import {Colors, Radii, Spacing, Typography} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
@@ -16,6 +16,9 @@ import {sharedSlideStyles} from "../shared-styles";
  * - No topo esquerdo (`fullImageTopCredit`), exibe uma pílula translúcida com o crédito/título da obra.
  * - Na parte inferior (`fullImageBottomOverlay`), posiciona o texto narrativo diretamente sobre o gradiente escuro (scrim)
  *   da imagem, com sombra tipográfica para máxima legibilidade sem bloquear a fotografia com caixas opacas.
+ * - Usa `minHeight: pageHeight` sem `ScrollView` aninhado e margem superior mínima (`marginTop`) para que textos longos
+ *   comecem dentro do scrim inferior e cresçam naturalmente na rolagem principal sem cortes nem disputa de gestos,
+ *   enquanto a imagem de fundo permanece fixa via `pageLayouts`.
  */
 export function FullImageOverlaySlide({
                                           step,
@@ -34,7 +37,7 @@ export function FullImageOverlaySlide({
         <View
             style={[
                 styles.fullImageSlideRoot,
-                {height: pageHeight},
+                {minHeight: pageHeight},
                 !isDesktop && styles.fullImageSlideRootMobile,
             ]}
         >
@@ -52,6 +55,7 @@ export function FullImageOverlaySlide({
             <View
                 style={[
                     styles.fullImageBottomOverlay,
+                    {marginTop: pageHeight * (isDesktop ? 0.35 : 0.4)},
                     isDesktop
                         ? styles.fullImageBottomOverlayDesktop
                         : styles.fullImageBottomOverlayMobile,
@@ -60,29 +64,26 @@ export function FullImageOverlaySlide({
                 <View
                     style={[
                         styles.fullImageTextBackdrop,
-                        !isDesktop && {maxHeight: pageHeight * 0.44},
                         step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
                     ]}
                 >
-                    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false}>
-                        {(step.year || step.isBrazil) && (
-                            <View style={sharedSlideStyles.metaBadgeRow}>
-                                {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
-                                {step.isBrazil && <BrazilFlagIcon size={20}/>}
-                            </View>
-                        )}
+                    {(step.year || step.isBrazil) && (
+                        <View style={sharedSlideStyles.metaBadgeRow}>
+                            {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
+                            {step.isBrazil && <BrazilFlagIcon size={20}/>}
+                        </View>
+                    )}
 
-                        <RichGlossaryText
-                            text={step.text}
-                            style={[
-                                styles.fullImageOverlayBodyText,
-                                isDesktop && styles.fullImageOverlayBodyTextDesktop,
-                            ]}
-                            isDesktop={isDesktop}
-                            onSelectGlossary={onOpenGlossary}
-                            onLeaveGlossary={onLeaveGlossary}
-                        />
-                    </ScrollView>
+                    <RichGlossaryText
+                        text={step.text}
+                        style={[
+                            styles.fullImageOverlayBodyText,
+                            isDesktop && styles.fullImageOverlayBodyTextDesktop,
+                        ]}
+                        isDesktop={isDesktop}
+                        onSelectGlossary={onOpenGlossary}
+                        onLeaveGlossary={onLeaveGlossary}
+                    />
                 </View>
             </View>
         </View>

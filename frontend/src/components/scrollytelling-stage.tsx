@@ -16,7 +16,7 @@ import {SectionData} from "@/data/museum-section";
 import {GlossaryEntry} from "@/data/glossary";
 import {ActiveGlossaryState, GlossaryOverlay} from "@/components/glossary-overlay";
 import {scheduleOnRN} from "react-native-worklets";
-import {ScrollytellingStageProps} from "@/components/scrollytelling/types";
+import {PageLayoutMetric, ScrollytellingStageProps} from "@/components/scrollytelling/types";
 import {buildFullImageTracks, buildSplitTracks} from "@/components/scrollytelling/utils";
 import {sharedSlideStyles} from "@/components/scrollytelling/shared-styles";
 import {TopHud} from "@/components/scrollytelling/top-hud";
@@ -41,7 +41,8 @@ export type {ScrollytellingStageProps};
  *    - No **desktop**, renderiza também as trilhas de imagem dividida ([`SplitTrackLayer`](./scrollytelling/split-track-layer.tsx)).
  * 3. **Camada de Rolagem (`Animated.ScrollView`)**:
  *    - Contém um espaçador transparente inicial equivalente à altura das páginas de capa (`stageHeight * coverPagesCount`);
- *    - Renderiza os slides narrativos ([`SplitStorySlide`](./scrollytelling/slides/split-story-slide.tsx), [`TextOnlyStorySlide`](./scrollytelling/slides/text-only-story-slide.tsx), [`FullImageOverlaySlide`](./scrollytelling/slides/full-image-overlay-slide.tsx));
+ *    - Renderiza os slides narrativos ([`SplitStorySlide`](./scrollytelling/slides/split-story-slide.tsx), [`TextOnlyStorySlide`](./scrollytelling/slides/text-only-story-slide.tsx), [`FullImageOverlaySlide`](./scrollytelling/slides/full-image-overlay-slide.tsx)),
+ *      medindo a posição (`y`) e altura reais de cada slide para que textos longos possam crescer sem dessincronizar as imagens fixas;
  *    - Finaliza com o rodapé da seção ([`SectionFooterSlide`](./scrollytelling/slides/section-footer-slide.tsx)).
  * 4. **Camada de Palco Frontal Mobile (`fullBleedLayer` após o `ScrollView`)**:
  *    - No **mobile**, as trilhas [`SplitTrackLayer`](./scrollytelling/split-track-layer.tsx) são posicionadas acima do `ScrollView`
@@ -64,6 +65,10 @@ export function ScrollytellingStage({
     const contentHeight = useSharedValue(0);
     const [activeGlossary, setActiveGlossary] = useState<ActiveGlossaryState | null>(null);
     const [currentPageIndex, setCurrentPageIndex] = useState(0);
+    const [measuredHeightsBySection, setMeasuredHeightsBySection] = useState<{
+        sectionId: SectionData["sectionId"];
+        heights: Record<number, number>;
+    }>({sectionId: section.sectionId, heights: {}});
     const hoverCloseTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Se a seção possuir extraText, a capa ocupa 2 páginas de scroll em vez de 1
@@ -75,6 +80,53 @@ export function ScrollytellingStage({
         activeStepIndex >= 0 && activeStepIndex < section.steps.length
             ? section.steps[activeStepIndex]
             : null;
+
+    // Constrói o vetor contínuo de posição (y) e altura de cada página acumulando as alturas reais medidas.
+    // Acumular `cursorY` a partir das alturas evita dessincronia na Web quando um slide cresce e os seguintes
+    // mudam de `y` sem alterar a própria altura (caso em que o ResizeObserver não redispara `onLayout` neles).
+    const pageLayouts = useMemo<PageLayoutMetric[]>(() => {
+        const currentHeights =
+            measuredHeightsBySection.sectionId === section.sectionId
+                ? measuredHeightsBySection.heights
+                : {};
+        const result: PageLayoutMetric[] = [];
+        let cursorY = 0;
+
+        for (let i = 0; i < totalPages; i++) {
+            const h = i < coverPagesCount ? stageHeight : (currentHeights[i] ?? stageHeight);
+            result.push({y: cursorY, height: h});
+            cursorY += h;
+        }
+
+        return result;
+    }, [totalPages, coverPagesCount, stageHeight, measuredHeightsBySection, section.sectionId]);
+
+    const scrollMetricsRef = useRef({pageLayouts, stageHeight, totalPages});
+    useEffect(() => {
+        scrollMetricsRef.current = {pageLayouts, stageHeight, totalPages};
+    }, [pageLayouts, stageHeight, totalPages]);
+
+    const handleSlideLayout = useCallback(
+        (pageIndex: number, h: number) => {
+            if (h <= 0) return;
+            setMeasuredHeightsBySection((prev) => {
+                const currentHeights =
+                    prev.sectionId === section.sectionId ? prev.heights : {};
+                const current = currentHeights[pageIndex];
+                if (current !== undefined && Math.abs(current - h) <= 1) {
+                    return prev;
+                }
+                return {
+                    sectionId: section.sectionId,
+                    heights: {
+                        ...currentHeights,
+                        [pageIndex]: h,
+                    },
+                };
+            });
+        },
+        [section.sectionId]
+    );
 
     useEffect(() => {
         if (!activeStep) return;
@@ -98,23 +150,34 @@ export function ScrollytellingStage({
         });
     }, [currentPageIndex, section.sectionId, sendInteraction, totalPages]);
 
-    // Como o rodapé (SectionFooterSlide) é mais compacto que uma página inteira (stageHeight),
-    // o scroll máximo real do ScrollView é menor que (totalPages - 1) * stageHeight.
-    // Quando o scroll atinge o final real do conteúdo, consideramos que o usuário está na página do footer (totalPages - 1).
-    const updatePageIndex = (offsetY: number, currentContentHeight: number) => {
+    // Sincroniza o índice da página ativa levando em conta tanto slides maiores que stageHeight
+    // quanto o rodapé mais compacto (quando o scroll atinge o final real do conteúdo).
+    const updatePageIndex = useCallback((offsetY: number, currentContentHeight: number) => {
+        const {
+            pageLayouts: layouts,
+            stageHeight: currentStageHeight,
+            totalPages: currentTotalPages,
+        } = scrollMetricsRef.current;
+
         const maxScroll =
-            currentContentHeight > stageHeight
-                ? currentContentHeight - stageHeight
-                : (totalPages - 1) * stageHeight;
+            currentContentHeight > currentStageHeight
+                ? currentContentHeight - currentStageHeight
+                : (currentTotalPages - 1) * currentStageHeight;
 
         if (maxScroll > 0 && offsetY >= maxScroll - 24) {
-            setCurrentPageIndex(totalPages - 1);
+            setCurrentPageIndex(currentTotalPages - 1);
             return;
         }
 
-        const index = Math.round(offsetY / stageHeight);
-        setCurrentPageIndex(Math.max(0, Math.min(totalPages - 1, index)));
-    };
+        let activeIndex = 0;
+        for (let i = 0; i < currentTotalPages - 1; i++) {
+            const startY = layouts[i]?.y ?? i * currentStageHeight;
+            if (offsetY >= startY - currentStageHeight * 0.45) {
+                activeIndex = i;
+            }
+        }
+        setCurrentPageIndex(activeIndex);
+    }, []);
 
     // Atualiza o SharedValue de scroll na UI thread (Reanimated) e sincroniza o índice da página na thread JS
     const scrollHandler = useAnimatedScrollHandler({
@@ -133,19 +196,19 @@ export function ScrollytellingStage({
             const maxScroll =
                 contentHeight.value > stageHeight
                     ? contentHeight.value - stageHeight
-                    : (totalPages - 1) * stageHeight;
+                    : Math.max(pageLayouts[totalPages - 1]?.y ?? (totalPages - 1) * stageHeight, 0);
 
             const targetY =
                 clamped === totalPages - 1
                     ? maxScroll
-                    : Math.min(clamped * stageHeight, maxScroll);
+                    : Math.min(pageLayouts[clamped]?.y ?? clamped * stageHeight, maxScroll);
 
             scrollRef.current?.scrollTo({
                 y: targetY,
                 animated: true,
             });
         },
-        [totalPages, stageHeight, scrollRef, contentHeight]
+        [totalPages, stageHeight, pageLayouts, scrollRef, contentHeight]
     );
 
     // Atalhos de teclado na Web (Setas e PageUp/PageDown) para navegação página a página
@@ -281,6 +344,7 @@ export function ScrollytellingStage({
                             key={track.id}
                             track={track}
                             pageHeight={stageHeight}
+                            pageLayouts={pageLayouts}
                             stageWidth={width}
                             stageHeight={stageHeight}
                             isDesktop={isDesktop}
@@ -294,6 +358,7 @@ export function ScrollytellingStage({
                                 key={`split-track-${track.id}`}
                                 track={track}
                                 pageHeight={stageHeight}
+                                pageLayouts={pageLayouts}
                                 stageWidth={width}
                                 isDesktop={isDesktop}
                                 scrollY={scrollY}
@@ -317,11 +382,12 @@ export function ScrollytellingStage({
                 >
                     <View style={{height: stageHeight * coverPagesCount}} pointerEvents="none"/>
 
-                    {section.steps.map((step) => {
-                        if (step.layout === "split") {
-                            return (
+                    {section.steps.map((step, index) => {
+                        const pageIndex = coverPagesCount + index;
+
+                        const slideContent =
+                            step.layout === "split" ? (
                                 <SplitStorySlide
-                                    key={step.id}
                                     step={step}
                                     sequenceMeta={splitStepMeta[step.id]}
                                     pageHeight={stageHeight}
@@ -329,13 +395,16 @@ export function ScrollytellingStage({
                                     onOpenGlossary={handleOpenGlossary}
                                     onLeaveGlossary={handleScheduleCloseGlossary}
                                 />
-                            );
-                        }
-
-                        if (step.layout === "text-only") {
-                            return (
+                            ) : step.layout === "text-only" ? (
                                 <TextOnlyStorySlide
-                                    key={step.id}
+                                    step={step}
+                                    pageHeight={stageHeight}
+                                    isDesktop={isDesktop}
+                                    onOpenGlossary={handleOpenGlossary}
+                                    onLeaveGlossary={handleScheduleCloseGlossary}
+                                />
+                            ) : (
+                                <FullImageOverlaySlide
                                     step={step}
                                     pageHeight={stageHeight}
                                     isDesktop={isDesktop}
@@ -343,28 +412,39 @@ export function ScrollytellingStage({
                                     onLeaveGlossary={handleScheduleCloseGlossary}
                                 />
                             );
-                        }
 
                         return (
-                            <FullImageOverlaySlide
+                            <View
                                 key={step.id}
-                                step={step}
-                                pageHeight={stageHeight}
-                                isDesktop={isDesktop}
-                                onOpenGlossary={handleOpenGlossary}
-                                onLeaveGlossary={handleScheduleCloseGlossary}
-                            />
+                                onLayout={(e) =>
+                                    handleSlideLayout(
+                                        pageIndex,
+                                        e.nativeEvent.layout.height
+                                    )
+                                }
+                            >
+                                {slideContent}
+                            </View>
                         );
                     })}
 
-                    <SectionFooterSlide
-                        isDesktop={isDesktop}
-                        sources={section.sources}
-                        nextSectionId={nextSectionId}
-                        prevSectionId={prevSectionId}
-                        onBackHome={onBackHome}
-                        onSelectSection={onSelectSection}
-                    />
+                    <View
+                        onLayout={(e) =>
+                            handleSlideLayout(
+                                totalPages - 1,
+                                e.nativeEvent.layout.height
+                            )
+                        }
+                    >
+                        <SectionFooterSlide
+                            isDesktop={isDesktop}
+                            sources={section.sources}
+                            nextSectionId={nextSectionId}
+                            prevSectionId={prevSectionId}
+                            onBackHome={onBackHome}
+                            onSelectSection={onSelectSection}
+                        />
+                    </View>
                 </Animated.ScrollView>
 
                 {!isDesktop && (
@@ -374,6 +454,7 @@ export function ScrollytellingStage({
                                 key={`split-track-mobile-${track.id}`}
                                 track={track}
                                 pageHeight={stageHeight}
+                                pageLayouts={pageLayouts}
                                 stageWidth={width}
                                 isDesktop={isDesktop}
                                 scrollY={scrollY}

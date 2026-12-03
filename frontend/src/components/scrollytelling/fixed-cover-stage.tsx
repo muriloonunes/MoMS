@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect, useState} from "react";
 import {StyleSheet, Text, View} from "react-native";
 import {Image} from "expo-image";
 import Animated, {Extrapolation, interpolate, SharedValue, useAnimatedStyle} from "react-native-reanimated";
@@ -20,6 +20,9 @@ import {sharedSlideStyles} from "./shared-styles";
  * - **Troca de textos (`introTextAnimStyle` e `extraTextAnimStyle`)**: Quando há 2 páginas de capa, o `introText`
  *   sobe e desaparece nos primeiros 38% da rolagem, enquanto o `extraText` surge no mesmo lugar entre 35% e 72%
  *   da primeira página e desaparece ao avançar para o primeiro passo narrativo.
+ * - **Altura dinâmica sem corte (`extraTextHeight`)**: `coverExtraOverlay` é ancorado apenas no topo (`top: 0`,
+ *   sem `bottom: 0`) para nunca ser recortado caso `extraText` seja mais longo que `introText`, e sua altura medida
+ *   expande o `minHeight` de `coverTextSwapBox` para manter o conjunto centralizado na tela.
  * - **Saída do título (`titleAnimStyle`)**: O título principal permanece fixo durante a troca entre `introText`
  *   e `extraText`, subindo e desaparecendo apenas ao final da última página de capa (`coverEndScroll`).
  */
@@ -39,6 +42,11 @@ export function FixedCoverStage({
     const validCover = hasValidImage(section.coverImage);
     const hasExtra = coverPagesCount === 2;
     const coverEndScroll = (coverPagesCount - 1) * pageHeight;
+    const [extraTextHeight, setExtraTextHeight] = useState(0);
+
+    useEffect(() => {
+        setExtraTextHeight(0);
+    }, [section.sectionId]);
 
     // Zoom gradual na imagem de capa e corte de visibilidade após sair da área da capa
     const imageAnimStyle = useAnimatedStyle(() => {
@@ -146,31 +154,51 @@ export function FixedCoverStage({
                 </Animated.View>
             )}
 
-            <View style={styles.coverCenteredContainer}>
+            <View
+                style={[
+                    styles.coverCenteredContainer,
+                    !isDesktop && styles.coverCenteredContainerMobile,
+                ]}
+            >
                 <View style={styles.coverContent}>
-                    <Animated.View style={titleAnimStyle}>
+                    <Animated.View style={[styles.coverTitleWrapper, titleAnimStyle]}>
                         <Text
                             accessibilityRole="header"
                             style={[
                                 styles.coverTitle,
-                                isDesktop ? {fontSize: 54, lineHeight: 60} : {fontSize: 34, lineHeight: 40},
+                                isDesktop
+                                    ? {fontSize: 54, lineHeight: 60}
+                                    : {fontSize: 34, lineHeight: 40, marginBottom: Spacing.md},
                             ]}
                         >
                             {section.title}
                         </Text>
                     </Animated.View>
 
-                    <View style={styles.coverTextSwapBox}>
-                        <Animated.View style={introTextAnimStyle}>
-                            <Text style={[styles.coverIntroText, !isDesktop && {fontSize: 16, lineHeight: 24}]}>
+                    <View
+                        style={[
+                            styles.coverTextSwapBox,
+                            hasExtra && {minHeight: Math.max(110, extraTextHeight)},
+                        ]}
+                    >
+                        <Animated.View style={[styles.coverIntroWrapper, introTextAnimStyle]}>
+                            <Text style={[styles.coverIntroText, !isDesktop && styles.coverIntroTextMobile]}>
                                 {section.introText ||
                                     "Esta seção está em processo de curadoria pela equipe de pesquisa do MoMS."}
                             </Text>
                         </Animated.View>
 
                         {hasExtra && (
-                            <Animated.View style={[styles.coverExtraOverlay, extraTextAnimStyle]}>
-                                <Text style={[styles.coverIntroText, !isDesktop && {fontSize: 16, lineHeight: 24}]}>
+                            <Animated.View
+                                style={[styles.coverExtraOverlay, extraTextAnimStyle]}
+                                onLayout={(e) => {
+                                    const measured = Math.ceil(e.nativeEvent.layout.height);
+                                    if (measured > 0 && Math.abs(measured - extraTextHeight) > 1) {
+                                        setExtraTextHeight(measured);
+                                    }
+                                }}
+                            >
+                                <Text style={[styles.coverIntroText, !isDesktop && styles.coverIntroTextMobile]}>
                                     {section.extraText}
                                 </Text>
                             </Animated.View>
@@ -188,11 +216,18 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: Spacing.xl,
+        paddingVertical: 64,
+    },
+    coverCenteredContainerMobile: {
+        paddingHorizontal: Spacing.lg,
     },
     coverContent: {
         maxWidth: 680,
         width: "100%",
         alignItems: "center",
+    },
+    coverTitleWrapper: {
+        width: "100%",
     },
     coverTitle: {
         ...Typography.heroTitle,
@@ -205,12 +240,17 @@ const styles = StyleSheet.create({
         width: "100%",
         minHeight: 110,
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "flex-start",
+    },
+    coverIntroWrapper: {
+        width: "100%",
     },
     coverExtraOverlay: {
-        ...StyleSheet.absoluteFill,
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
         alignItems: "center",
-        justifyContent: "center",
     },
     coverIntroText: {
         ...Typography.body,
@@ -218,5 +258,10 @@ const styles = StyleSheet.create({
         lineHeight: 28,
         color: Colors.textPrimary,
         textAlign: "center",
+        width: "100%",
+    },
+    coverIntroTextMobile: {
+        fontSize: 16,
+        lineHeight: 24,
     },
 });

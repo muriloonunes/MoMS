@@ -5,7 +5,7 @@ import Animated, {Easing, SharedValue, useAnimatedStyle, withTiming} from "react
 import {ImageIcon, Info} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
 import {Colors, Layout, Radii, Spacing, Typography} from "@/constants/theme";
-import {SplitTrack} from "./types";
+import {PageLayoutMetric, SplitTrack} from "./types";
 import {TrackKeyframeImage} from "./track-keyframe-image";
 import {sharedSlideStyles} from "./shared-styles";
 import {useTrackCameraAnimation} from "./use-track-camera-animation";
@@ -33,12 +33,14 @@ import {useTrackCameraAnimation} from "./use-track-camera-animation";
 export function SplitTrackLayer({
                                     track,
                                     pageHeight,
+                                    pageLayouts,
                                     stageWidth,
                                     isDesktop,
                                     scrollY,
                                 }: {
     track: SplitTrack;
     pageHeight: number;
+    pageLayouts?: PageLayoutMetric[];
     stageWidth: number;
     isDesktop: boolean;
     scrollY: SharedValue<number>;
@@ -92,6 +94,7 @@ export function SplitTrackLayer({
     } = useTrackCameraAnimation({
         keyframes: track.keyframes,
         pageHeight,
+        pageLayouts,
         scrollY,
         refWidth: frameWidth,
         refHeight: frameHeight,
@@ -104,7 +107,7 @@ export function SplitTrackLayer({
     // Resolve a legenda de cada keyframe (herdando a legenda anterior apenas se a imagem for idêntica)
     // e agrupa keyframes consecutivos com a mesma legenda para evitar fade desnecessário.
     const captionSegments = useMemo(() => {
-        const resolvedCaptions: Array<string | undefined> = [];
+        const resolvedCaptions: (string | undefined)[] = [];
 
         track.keyframes.forEach((kf, idx) => {
             const explicit = kf.imageCaption?.trim();
@@ -120,7 +123,7 @@ export function SplitTrackLayer({
             }
         });
 
-        const segments: Array<{ caption: string; startIndex: number; endIndex: number }> = [];
+        const segments: { caption: string; startIndex: number; endIndex: number }[] = [];
         resolvedCaptions.forEach((text, idx) => {
             if (!text) return;
             const prev = segments[segments.length - 1];

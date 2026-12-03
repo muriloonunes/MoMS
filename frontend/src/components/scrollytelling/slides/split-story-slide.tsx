@@ -1,5 +1,5 @@
 import React from "react";
-import {ScrollView, StyleSheet, Text, View} from "react-native";
+import {StyleSheet, Text, View} from "react-native";
 import {Colors, Layout, Spacing} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
 import {GlossaryEntry} from "@/data/glossary";
@@ -16,8 +16,8 @@ import {sharedSlideStyles} from "../shared-styles";
  *   proporções do painel de imagem renderizado pela [`SplitTrackLayer`](../split-track-layer.tsx).
  * - Utiliza `sequenceMeta` (`isFirstInTrack` e `isLastInTrack`) para exibir bordas horizontais divisórias
  *   somente ao entrar e ao sair de uma sequência de passos que compartilham a mesma imagem.
- * - No mobile, envolve o texto em um `ScrollView` interno com `nestedScrollEnabled` abaixo do `imageSpacer`
- *   para acomodar textos mais longos sem ultrapassar a altura da página.
+ * - No mobile, usa `minHeight: pageHeight` (sem `ScrollView` interno) para que textos longos cresçam
+ *   livremente e sejam rolados pelo `Animated.ScrollView` principal por baixo da imagem fixa no topo.
  */
 export function SplitStorySlide({
                                     step,
@@ -42,7 +42,13 @@ export function SplitStorySlide({
             : true;
 
     const textBody = (
-        <View style={[styles.splitTextInner, step.isBrazil && sharedSlideStyles.brazilHighlightBorder]}>
+        <View
+            style={[
+                styles.splitTextInner,
+                !isDesktop && styles.splitTextInnerMobile,
+                step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
+            ]}
+        >
             {(step.year || (!step.title && step.isBrazil)) && (
                 <View style={sharedSlideStyles.metaBadgeRow}>
                     {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
@@ -90,9 +96,9 @@ export function SplitStorySlide({
             <View
                 style={[
                     styles.splitSlideRoot,
+                    styles.splitSlideRootMobile,
                     {
-                        height: pageHeight,
-                        paddingVertical: Spacing.md,
+                        minHeight: pageHeight,
                         borderTopWidth: isFirstInTrack ? 1 : 0,
                         borderBottomWidth: isLastInTrack ? 1 : 0,
                     },
@@ -100,14 +106,7 @@ export function SplitStorySlide({
             >
                 <View style={styles.splitColMobile}>
                     {imageSpacer}
-                    <ScrollView
-                        style={styles.mobileSplitTextScroll}
-                        contentContainerStyle={{paddingBottom: 44}}
-                        nestedScrollEnabled
-                        showsVerticalScrollIndicator={false}
-                    >
-                        {textBody}
-                    </ScrollView>
+                    {textBody}
                 </View>
             </View>
         );
@@ -156,6 +155,12 @@ const styles = StyleSheet.create({
         paddingVertical: 48,
         borderColor: Colors.borderSubtle,
     },
+    splitSlideRootMobile: {
+        backgroundColor: Colors.bgPrimary,
+        justifyContent: "flex-start",
+        paddingTop: Spacing.md,
+        paddingBottom: 72,
+    },
     splitSlideContainer: {
         width: "100%",
         maxWidth: Layout.maxContentWidth,
@@ -167,14 +172,10 @@ const styles = StyleSheet.create({
     },
     splitColMobile: {
         width: "100%",
-        flex: 1,
         flexDirection: "column",
         paddingHorizontal: Spacing.md,
         paddingTop: 36,
         gap: Spacing.lg,
-    },
-    mobileSplitTextScroll: {
-        flex: 1,
     },
     splitTextPane: {
         justifyContent: "center",
@@ -187,6 +188,9 @@ const styles = StyleSheet.create({
     splitTextInner: {
         maxWidth: 460,
         width: "100%",
+    },
+    splitTextInnerMobile: {
+        alignSelf: "center",
     },
     splitImagePane: {
         justifyContent: "center",

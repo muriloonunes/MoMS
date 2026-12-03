@@ -5,7 +5,7 @@ import Animated, {SharedValue} from "react-native-reanimated";
 import {ImageIcon} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
 import {Colors, Spacing, Typography} from "@/constants/theme";
-import {FullImageTrack} from "./types";
+import {FullImageTrack, PageLayoutMetric} from "./types";
 import {TrackKeyframeImage} from "./track-keyframe-image";
 import {sharedSlideStyles} from "./shared-styles";
 import {useTrackCameraAnimation} from "./use-track-camera-animation";
@@ -25,6 +25,7 @@ import {useTrackCameraAnimation} from "./use-track-camera-animation";
 export function FullImageTrackLayer({
                                         track,
                                         pageHeight,
+                                        pageLayouts,
                                         stageWidth,
                                         stageHeight,
                                         isDesktop,
@@ -32,6 +33,7 @@ export function FullImageTrackLayer({
                                     }: {
     track: FullImageTrack;
     pageHeight: number;
+    pageLayouts?: PageLayoutMetric[];
     stageWidth: number;
     stageHeight: number;
     isDesktop: boolean;
@@ -46,6 +48,7 @@ export function FullImageTrackLayer({
     } = useTrackCameraAnimation({
         keyframes: track.keyframes,
         pageHeight,
+        pageLayouts,
         scrollY,
         refWidth: stageWidth,
         refHeight: isDesktop ? stageHeight : stageWidth * 0.65,

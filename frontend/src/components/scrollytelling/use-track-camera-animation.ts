@@ -1,6 +1,7 @@
 import {useMemo} from "react";
 import {ImageSourcePropType} from "react-native";
 import {Easing, SharedValue, useAnimatedStyle, useDerivedValue, withTiming} from "react-native-reanimated";
+import {PageLayoutMetric} from "./types";
 import {hasValidImage} from "./utils";
 
 export interface TrackKeyframePose {
@@ -27,6 +28,8 @@ export interface ContiguousImageSegment {
 export interface UseTrackCameraAnimationParams {
     keyframes: TrackKeyframePose[];
     pageHeight: number;
+    /** Posições e alturas reais medidas dos slides no ScrollView (suporta slides maiores que `pageHeight`). */
+    pageLayouts?: PageLayoutMetric[];
     scrollY: SharedValue<number>;
     /** Largura de referência da área da imagem (viewport inteira ou largura da moldura split). */
     refWidth: number;
@@ -47,8 +50,9 @@ export interface UseTrackCameraAnimationParams {
  *    Assim, passos seguidos com a mesma figura não sofrem transição de opacidade entre si — o crossfade só ocorre
  *    quando um passo troca de imagem ou de modo de ajuste (`contain`/`cover`).
  * 2. **Pinning do contêiner (`containerSlideStyle`)**:
- *    Faz a camada entrar por baixo antes do primeiro passo (`enterFromBottom`), permanecer fixa (`translateY = 0`)
- *    enquanto o usuário rola entre o primeiro e o último passo da trilha, e sair pelo topo (`exitToTop`) ao final.
+ *    Usa `firstStartY` e `lastEndScrollY` (baseados nas alturas reais medidas em `pageLayouts`) para fazer a camada
+ *    entrar por baixo antes do primeiro passo, permanecer fixa (`translateY = 0`) mesmo enquanto textos longos rolam
+ *    no último passo, e sair pelo topo em sincronia exata com o final do último slide da trilha.
  * 3. **Índice ativo com antecipação (`activeKeyframeIndex`)**:
  *    Determina qual keyframe de câmera está ativo disparando a transição 40% de página antes (`pageHeight * 0.4`).
  * 4. **Interpolação de câmera (`animatedImageStyle`)**:
@@ -58,6 +62,7 @@ export interface UseTrackCameraAnimationParams {
 export function useTrackCameraAnimation({
                                             keyframes,
                                             pageHeight,
+                                            pageLayouts,
                                             scrollY,
                                             refWidth,
                                             refHeight,
@@ -66,12 +71,18 @@ export function useTrackCameraAnimation({
                                         }: UseTrackCameraAnimationParams) {
     const firstPage = keyframes[0].pageIndex;
     const lastPage = keyframes[keyframes.length - 1].pageIndex;
-    const firstCenter = firstPage * pageHeight;
-    const lastCenter = lastPage * pageHeight;
+
+    const firstLayout = pageLayouts?.[firstPage];
+    const lastLayout = pageLayouts?.[lastPage];
+
+    const firstStartY = firstLayout ? firstLayout.y : firstPage * pageHeight;
+    const lastEndScrollY = lastLayout
+        ? Math.max(lastLayout.y, lastLayout.y + lastLayout.height - pageHeight)
+        : lastPage * pageHeight;
 
     const scrollInputRange = useMemo(
-        () => keyframes.map((kf) => kf.pageIndex * pageHeight),
-        [keyframes, pageHeight]
+        () => keyframes.map((kf) => pageLayouts?.[kf.pageIndex]?.y ?? kf.pageIndex * pageHeight),
+        [keyframes, pageLayouts, pageHeight]
     );
     const scaleOutputRange = useMemo(
         () => keyframes.map((kf) => kf.scale),
@@ -116,19 +127,19 @@ export function useTrackCameraAnimation({
 
     // Controla a entrada por baixo, permanência fixa durante os passos da trilha e saída pelo topo
     const containerSlideStyle = useAnimatedStyle(() => {
-        const enterFromBottom = firstCenter - scrollY.value;
-        const exitToTop = lastCenter - scrollY.value;
+        const enterFromBottom = firstStartY - scrollY.value;
+        const exitToTop = lastEndScrollY - scrollY.value;
 
         let containerY = 0;
-        if (scrollY.value < firstCenter) {
+        if (scrollY.value < firstStartY) {
             containerY = enterFromBottom;
-        } else if (scrollY.value > lastCenter) {
+        } else if (scrollY.value > lastEndScrollY) {
             containerY = exitToTop;
         }
 
         const isVisible =
-            scrollY.value >= firstCenter - pageHeight &&
-            scrollY.value <= lastCenter + pageHeight;
+            scrollY.value >= firstStartY - pageHeight &&
+            scrollY.value <= lastEndScrollY + pageHeight;
 
         return {
             opacity: isVisible ? 1 : 0,

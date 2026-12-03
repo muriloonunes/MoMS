@@ -1,5 +1,5 @@
 import React from "react";
-import {ScrollView, StyleSheet, Text, View} from "react-native";
+import {StyleSheet, Text, View} from "react-native";
 import {Colors, Spacing} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
 import {GlossaryEntry} from "@/data/glossary";
@@ -12,6 +12,8 @@ import {sharedSlideStyles} from "../shared-styles";
  *
  * - Apresenta uma página com fundo sólido que cobre as camadas de imagem de fundo,
  *   servindo como respiro editorial centralizado (máximo de 620px de largura) entre sequências visuais.
+ * - Usa `minHeight: pageHeight` sem `ScrollView` aninhado para que textos longos cresçam naturalmente
+ *   no fluxo da rolagem principal (tanto no desktop quanto no mobile) sem cortes nem conflito de gestos.
  * - Suporta destaque para marcos brasileiros (`isBrazil`), ano, título e termos interativos do glossário.
  */
 export function TextOnlyStorySlide({
@@ -31,49 +33,43 @@ export function TextOnlyStorySlide({
         <View
             style={[
                 styles.textOnlySlideRoot,
-                isDesktop ? {minHeight: pageHeight} : {height: pageHeight, paddingVertical: Spacing.xl},
+                {minHeight: pageHeight},
+                !isDesktop && styles.textOnlySlideRootMobile,
             ]}
         >
-            <ScrollView
-                style={{width: "100%"}}
-                contentContainerStyle={styles.textOnlyScrollContent}
-                nestedScrollEnabled
-                showsVerticalScrollIndicator={false}
+            <View
+                style={[
+                    styles.textOnlyContainer,
+                    step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
+                ]}
             >
-                <View
+                {(step.year || (!step.title && step.isBrazil)) && (
+                    <View style={sharedSlideStyles.metaBadgeRow}>
+                        {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
+                        {!step.title && step.isBrazil && <BrazilFlagIcon size={20}/>}
+                    </View>
+                )}
+
+                {step.title && (
+                    <View style={sharedSlideStyles.headingWithFlagRow}>
+                        <Text style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: 24, lineHeight: 30}]}>
+                            {step.title}
+                        </Text>
+                        {step.isBrazil && <BrazilFlagIcon size={22}/>}
+                    </View>
+                )}
+
+                <RichGlossaryText
+                    text={step.text}
                     style={[
-                        styles.textOnlyContainer,
-                        step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
+                        sharedSlideStyles.editorialBodyText,
+                        isDesktop ? {fontSize: 18, lineHeight: 30} : {fontSize: 16, lineHeight: 25},
                     ]}
-                >
-                    {(step.year || (!step.title && step.isBrazil)) && (
-                        <View style={sharedSlideStyles.metaBadgeRow}>
-                            {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
-                            {!step.title && step.isBrazil && <BrazilFlagIcon size={20}/>}
-                        </View>
-                    )}
-
-                    {step.title && (
-                        <View style={sharedSlideStyles.headingWithFlagRow}>
-                            <Text style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: 24, lineHeight: 30}]}>
-                                {step.title}
-                            </Text>
-                            {step.isBrazil && <BrazilFlagIcon size={22}/>}
-                        </View>
-                    )}
-
-                    <RichGlossaryText
-                        text={step.text}
-                        style={[
-                            sharedSlideStyles.editorialBodyText,
-                            isDesktop ? {fontSize: 18, lineHeight: 30} : {fontSize: 16, lineHeight: 25},
-                        ]}
-                        isDesktop={isDesktop}
-                        onSelectGlossary={onOpenGlossary}
-                        onLeaveGlossary={onLeaveGlossary}
-                    />
-                </View>
-            </ScrollView>
+                    isDesktop={isDesktop}
+                    onSelectGlossary={onOpenGlossary}
+                    onLeaveGlossary={onLeaveGlossary}
+                />
+            </View>
         </View>
     );
 }
@@ -89,11 +85,9 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: Colors.borderSubtle,
     },
-    textOnlyScrollContent: {
-        flexGrow: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        paddingVertical: 32,
+    textOnlySlideRootMobile: {
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: 64,
     },
     textOnlyContainer: {
         maxWidth: 620,

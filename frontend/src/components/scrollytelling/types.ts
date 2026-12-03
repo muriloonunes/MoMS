@@ -107,3 +107,15 @@ export interface SplitStepMeta {
     /** Quantidade total de passos agrupados na mesma trilha. */
     totalInTrack: number;
 }
+
+/**
+ * Posição e altura reais medidas de uma página dentro do `Animated.ScrollView`.
+ * Permite que slides com textos longos cresçam além de `stageHeight` sem dessincronizar
+ * as camadas fixas de imagem ou a navegação por setas.
+ */
+export interface PageLayoutMetric {
+    /** Deslocamento vertical (`layout.y`) do início do slide no ScrollView. */
+    y: number;
+    /** Altura real (`layout.height`) ocupada pelo slide no ScrollView. */
+    height: number;
+}
