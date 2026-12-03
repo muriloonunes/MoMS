@@ -1,5 +1,6 @@
 import {ImageSourcePropType} from "react-native";
 import {SectionData} from "@/data/museum-section";
+import {NavigationMode} from "@/types/interaction";
 
 /**
  * Propriedades principais do palco de scrollytelling.
@@ -7,6 +8,8 @@ import {SectionData} from "@/data/museum-section";
 export interface ScrollytellingStageProps {
     /** Dados completos da seção histórica ativa (capa, passos narrativos e fontes). */
     section: SectionData;
+    /** Modo de navegação: a trilha guiada só é considerada concluída no modo `GUIDED`. */
+    navigationMode: NavigationMode;
     /** Callback acionado para retornar à tela inicial da linha do tempo. */
     onBackHome: () => void;
     /** Callback opcional para navegar diretamente para outra seção (anterior ou próxima). */
@@ -30,6 +33,8 @@ export interface FullImageKeyframe {
     focusY: number;
     /** Indica se o passo definiu uma escala explícita para mobile. */
     hasExplicitMobileScale: boolean;
+    /** Descrição da imagem para leitores de tela. */
+    alt?: string;
 }
 
 /**
@@ -46,6 +51,8 @@ export interface FullImageTrack {
     image?: ImageSourcePropType | { uri: string };
     /** Título de referência usado como fallback visual caso a imagem ainda não esteja disponível. */
     title?: string;
+    /** Descrição da imagem base para leitores de tela. */
+    alt?: string;
     /** Lista ordenada de poses de câmera associadas a cada página da sequência. */
     keyframes: FullImageKeyframe[];
 }
@@ -64,6 +71,8 @@ export interface SplitKeyframe {
     imageCaption?: string;
     /** Título do passo narrativo. */
     title?: string;
+    /** Descrição da imagem para leitores de tela. */
+    alt?: string;
     /** Fator de zoom aplicado dentro da moldura da imagem. */
     scale: number;
     /** Foco horizontal normalizado (-0.5 a 0.5). */

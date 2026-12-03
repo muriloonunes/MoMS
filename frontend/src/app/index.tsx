@@ -4,7 +4,7 @@ import {useResponsive} from "@/hooks/use-responsive";
 import {useInteractions} from "@/hooks/use-interactions";
 import {useEffect} from "react";
 import {ScreenContainer} from "@/components/screen-container";
-import {ArrowRight, ChevronsDown, Compass} from "lucide-react-native";
+import {ArrowRight, BarChart3, ChevronsDown, Compass} from "lucide-react-native";
 import {Colors, Layout, Radii, Shadows, Spacing, Typography} from "@/constants/theme";
 import {TopographicBackground} from "@/components/topographic-background";
 import Animated, {Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming} from "react-native-reanimated";
@@ -12,7 +12,7 @@ import {SECOES, SectionData} from "@/data/museum-section";
 
 export default function HomeScreen() {
     const router = useRouter();
-    const {isDesktop, height} = useResponsive();
+    const {isDesktop, isTablet, height} = useResponsive();
     const {sendInteraction} = useInteractions();
 
     const translateY = useSharedValue(0);
@@ -38,17 +38,22 @@ export default function HomeScreen() {
     }));
 
     const handleIniciarTrilha = () => {
-        void sendInteraction({
+        sendInteraction({
             eventType: "TRAIL_STARTED",
             screen: "home",
             phase: "intro",
             targetId: "guided-trail",
+            navigationMode: "GUIDED",
         });
 
         router.push({
             pathname: '/era',
-            params: {}
+            params: {mode: 'guided'}
         })
+    }
+
+    const handleAbrirEstatisticas = () => {
+        router.push('/stats');
     }
 
     const handleAbrirSessao = (sectionId: string) => {
@@ -84,6 +89,8 @@ export default function HomeScreen() {
                             <View style={styles.ctaRow}>
                                 <PrimaryTrailButton onPress={handleIniciarTrilha}/>
                             </View>
+
+                            <StatsLink onPress={handleAbrirEstatisticas}/>
                         </View>
 
                         <View style={styles.verticalDivider}/>
@@ -112,7 +119,7 @@ export default function HomeScreen() {
                     </View>
                 </View>
             ) : (
-                <View style={styles.mobileWrapper}>
+                <View style={[styles.mobileWrapper, isTablet && styles.mobileWrapperTablet]}>
                     <View style={[
                         styles.mobileHeroFold,
                         {minHeight: Math.max(height * 0.82, 500)}
@@ -121,7 +128,7 @@ export default function HomeScreen() {
                         <View style={styles.mobileHeroCenter}>
                             <Text
                                 accessibilityRole="header"
-                                style={styles.mobileHeroTitle}
+                                style={[styles.mobileHeroTitle, isTablet && styles.mobileHeroTitleTablet]}
                             >
                                 Bem-vindo ao MoMS
                             </Text>
@@ -159,19 +166,40 @@ export default function HomeScreen() {
                             </Text>
                         </View>
 
-                        <View style={styles.sectionList}>
+                        <View style={[styles.sectionList, isTablet && styles.sectionListTablet]}>
                             {Object.values(SECOES).map((section) => (
                                 <SectionRowItem
                                     key={section.sectionId}
                                     section={section}
+                                    tabletCell={isTablet}
                                     onPress={() => handleAbrirSessao(section.sectionId)}
                                 />
                             ))}
                         </View>
+
+                        <StatsLink onPress={handleAbrirEstatisticas}/>
                     </View>
                 </View>
             )}
         </ScreenContainer>
+    );
+}
+
+function StatsLink({onPress}: { onPress: () => void }) {
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="link"
+            accessibilityLabel="Ver estatísticas do museu"
+            style={({hovered, pressed}: any) => [
+                styles.statsLink,
+                hovered && styles.statsLinkHover,
+                pressed && {opacity: 0.8},
+            ]}
+        >
+            <BarChart3 size={16} color={Colors.textSecondary}/>
+            <Text style={styles.statsLinkText}>Estatísticas do museu</Text>
+        </Pressable>
     );
 }
 
@@ -204,10 +232,13 @@ function PrimaryTrailButton({
 function SectionRowItem({
                             section,
                             isDesktop = false,
+                            tabletCell = false,
                             onPress,
                         }: {
     section: SectionData;
     isDesktop?: boolean;
+    /** Em tablets as seções ficam em duas colunas; a célula ocupa metade da largura. */
+    tabletCell?: boolean;
     onPress: () => void;
 }) {
     const formattedNumber = section.sectionId.padStart(2, '0');
@@ -220,6 +251,7 @@ function SectionRowItem({
             style={({pressed, hovered}: any) => [
                 styles.sectionRow,
                 isDesktop && styles.sectionRowDesktop,
+                tabletCell && styles.sectionRowTabletCell,
                 hovered && styles.sectionRowHover,
                 pressed && styles.sectionRowPressed,
             ]}
@@ -318,8 +350,47 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
+    statsLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'center',
+        gap: Spacing.sm,
+        minHeight: Layout.minTouchTarget,
+        marginTop: Spacing.md,
+        paddingHorizontal: Spacing.md,
+        ...Platform.select({
+            web: {cursor: 'pointer' as any},
+        }),
+    },
+    statsLinkHover: {
+        opacity: 0.8,
+    },
+    statsLinkText: {
+        ...Typography.bodySmall,
+        color: Colors.textSecondary,
+        textDecorationLine: 'underline',
+    },
     mobileWrapper: {
         flex: 1,
+    },
+    // Tablet em retrato: conteúdo centralizado e com largura limitada, em vez de esticado até as bordas.
+    mobileWrapperTablet: {
+        width: '100%',
+        maxWidth: 760,
+        alignSelf: 'center',
+    },
+    mobileHeroTitleTablet: {
+        fontSize: 48,
+        lineHeight: 54,
+        maxWidth: 460,
+    },
+    sectionListTablet: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+    },
+    sectionRowTabletCell: {
+        flexBasis: '48%',
+        flexGrow: 1,
     },
     mobileHeroFold: {
         justifyContent: 'space-between',

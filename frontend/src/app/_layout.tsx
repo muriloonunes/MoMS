@@ -9,8 +9,10 @@ import {
     JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
 import {useEffect} from "react";
+import {ReduceMotion, ReducedMotionConfig} from "react-native-reanimated";
 import {StatusBar} from "expo-status-bar";
 import {Colors} from '@/constants/theme';
+import {ConnectionNotice} from "@/components/connection-notice";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,11 +40,14 @@ export default function RootLayout() {
 
     return (
         <>
+            {/* Respeita a configuração "reduzir movimento" do sistema em todas as animações temporais. */}
+            <ReducedMotionConfig mode={ReduceMotion.System}/>
             <StatusBar style='light'/>
             <Stack screenOptions={{
                 headerShown: false,
                 contentStyle: {backgroundColor: Colors.bgPrimary},
             }}/>
+            <ConnectionNotice/>
         </>
     );
 }

@@ -2,7 +2,7 @@ import React from "react";
 import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import Animated from "react-native-reanimated";
 import {ArrowLeft} from "lucide-react-native";
-import {Colors, Radii, Spacing, Typography} from "@/constants/theme";
+import {Colors, Layout, Radii, Spacing, Typography} from "@/constants/theme";
 import {SectionData} from "@/data/museum-section";
 
 /**
@@ -16,11 +16,16 @@ import {SectionData} from "@/data/museum-section";
 export function TopHud({
                            section,
                            isDesktop,
+                           pageNumber,
+                           totalPages,
                            onBackHome,
                            progressBarStyle,
                        }: {
     section: SectionData;
     isDesktop: boolean;
+    /** Página atual da seção (começando em 1), usada para anunciar o progresso a leitores de tela. */
+    pageNumber: number;
+    totalPages: number;
     onBackHome: () => void;
     progressBarStyle: any;
 }) {
@@ -42,6 +47,8 @@ export function TopHud({
                 </Pressable>
 
                 <View
+                    accessible
+                    accessibilityLabel={`${section.code}: ${section.title}`}
                     style={[
                         styles.hudTitleGroup,
                         !isDesktop && styles.hudTitleGroupMobile,
@@ -65,7 +72,13 @@ export function TopHud({
                 {isDesktop && <View style={styles.hudRightBalanceSpacer}/>}
             </View>
 
-            <View style={styles.progressTrack}>
+            <View
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel="Progresso na seção"
+                accessibilityValue={{min: 1, max: totalPages, now: pageNumber, text: `Trecho ${pageNumber} de ${totalPages}`}}
+                style={styles.progressTrack}
+            >
                 <Animated.View style={[styles.progressFill, progressBarStyle]}/>
             </View>
         </View>
@@ -91,8 +104,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.xs + 2,
-        paddingVertical: 6,
-        paddingHorizontal: 10,
+        minHeight: Layout.minTouchTarget,
+        paddingHorizontal: 12,
         borderRadius: Radii.sm,
         backgroundColor: Colors.bgSurface,
         borderWidth: 1,

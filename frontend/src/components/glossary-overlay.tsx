@@ -2,7 +2,13 @@ import {GLOSSARY, GlossaryEntry} from "@/data/glossary";
 import {BookOpen, X} from "lucide-react-native";
 import {Modal, Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import {Colors, Radii, Shadows, Spacing, Typography} from "@/constants/theme";
-import {useMemo} from "react";
+import {useEffect, useMemo, useRef} from "react";
+
+/** Tempo de hover contínuo (mouse) sobre um termo antes de abrir o verbete e registrar a interação. */
+export const GLOSSARY_HOVER_INTENT_MS = 300;
+
+/** Assinatura usada pelos slides para abrir um verbete do glossário. */
+export type GlossarySelectHandler = (entry: GlossaryEntry, anchor?: { x: number; y: number }) => void;
 
 export interface ActiveGlossaryState {
     entry: GlossaryEntry;
@@ -33,6 +39,26 @@ export function GlossaryOverlay({
     onHoverLeave: () => void;
     onClose: () => void;
 }) {
+    const isOpen = activeState !== null;
+
+    // Web: Esc fecha o verbete e o foco volta para o elemento que estava focado antes de abri-lo.
+    useEffect(() => {
+        if (Platform.OS !== "web" || !isOpen) return;
+
+        const previouslyFocused = document.activeElement as HTMLElement | null;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") onClose();
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+            if (previouslyFocused && document.contains(previouslyFocused)) {
+                previouslyFocused.focus?.();
+            }
+        };
+    }, [isOpen, onClose]);
+
     if (!activeState) return null;
     const {entry, anchor} = activeState;
     const categoryLabel = CATEGORY_LABELS[entry.category] ?? "GLOSSÁRIO";
@@ -55,6 +81,7 @@ export function GlossaryOverlay({
 
         return (
             <View
+                accessibilityLiveRegion="polite"
                 style={[
                     styles.desktopPopoverCard,
                     {width: cardWidth, left: clampedLeft, top: topPosition},
@@ -67,12 +94,10 @@ export function GlossaryOverlay({
                         <Text style={styles.glossaryCategoryText}>{categoryLabel}</Text>
                     </View>
 
-                    <Pressable onPress={onClose} hitSlop={8} style={styles.glossaryCloseBtn}>
-                        <X size={14} color={Colors.textSecondary}/>
-                    </Pressable>
+                    <GlossaryCloseButton onPress={onClose} iconSize={14}/>
                 </View>
 
-                <Text style={styles.glossaryTermTitle}>{entry.term}</Text>
+                <Text accessibilityRole="header" style={styles.glossaryTermTitle}>{entry.term}</Text>
                 {entry.extraInfo && (
                     <Text style={styles.glossaryExtraInfoText}>{entry.extraInfo}</Text>
                 )}
@@ -89,10 +114,14 @@ export function GlossaryOverlay({
             onRequestClose={onClose}
         >
             <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fechar glossário"
                 style={[styles.modalBackdrop, !isDesktop && styles.modalBackdropMobile]}
                 onPress={onClose}
             >
                 <Pressable
+                    accessibilityViewIsModal
+                    accessible={false}
                     style={[styles.glossaryCard, !isDesktop && styles.glossaryCardMobile]}
                     onPress={(e) => e.stopPropagation()}
                 >
@@ -102,12 +131,10 @@ export function GlossaryOverlay({
                             <Text style={styles.glossaryCategoryText}>{categoryLabel}</Text>
                         </View>
 
-                        <Pressable onPress={onClose} hitSlop={10} style={styles.glossaryCloseBtn}>
-                            <X size={16} color={Colors.textSecondary}/>
-                        </Pressable>
+                        <GlossaryCloseButton onPress={onClose} iconSize={16}/>
                     </View>
 
-                    <Text style={styles.glossaryTermTitle}>{entry.term}</Text>
+                    <Text accessibilityRole="header" style={styles.glossaryTermTitle}>{entry.term}</Text>
                     {entry.extraInfo && (
                         <Text style={styles.glossaryExtraInfoText}>{entry.extraInfo}</Text>
                     )}
@@ -115,6 +142,19 @@ export function GlossaryOverlay({
                 </Pressable>
             </Pressable>
         </Modal>
+    );
+}
+
+function GlossaryCloseButton({onPress, iconSize}: { onPress: () => void; iconSize: number }) {
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar glossário"
+            style={styles.glossaryCloseBtn}
+        >
+            <X size={iconSize} color={Colors.textSecondary}/>
+        </Pressable>
     );
 }
 
@@ -128,9 +168,20 @@ export function RichGlossaryText({
     text: string;
     style?: any;
     isDesktop: boolean;
-    onSelectGlossary: (entry: GlossaryEntry, anchor?: { x: number; y: number }) => void;
+    onSelectGlossary: GlossarySelectHandler;
     onLeaveGlossary: () => void;
 }) {
+    const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const clearHoverTimer = () => {
+        if (hoverTimerRef.current) {
+            clearTimeout(hoverTimerRef.current);
+            hoverTimerRef.current = null;
+        }
+    };
+
+    useEffect(() => clearHoverTimer, []);
+
     const segments = useMemo(() => {
         const result: {
             type: "text" | "glossary";
@@ -186,12 +237,41 @@ export function RichGlossaryText({
                 }
 
                 const entry = seg.entry;
+
+                // Mouse: só abre (e registra a interação) depois de GLOSSARY_HOVER_INTENT_MS de hover contínuo,
+                // para um simples passar do cursor pelo texto não contar como "abrir o glossário".
                 const webHoverProps =
                     Platform.OS === "web" && isDesktop
                         ? {
-                            onMouseEnter: (e: any) =>
-                                onSelectGlossary(entry, extractAnchorFromEvent(e)),
-                            onMouseLeave: () => onLeaveGlossary(),
+                            onMouseEnter: (e: any) => {
+                                const anchor = extractAnchorFromEvent(e);
+                                clearHoverTimer();
+                                hoverTimerRef.current = setTimeout(() => {
+                                    hoverTimerRef.current = null;
+                                    onSelectGlossary(entry, anchor);
+                                }, GLOSSARY_HOVER_INTENT_MS);
+                            },
+                            onMouseLeave: () => {
+                                clearHoverTimer();
+                                onLeaveGlossary();
+                            },
+                        }
+                        : {};
+
+                // Teclado e leitor de tela: o termo é um botão focável que abre o verbete com Enter/Espaço.
+                const accessibilityProps =
+                    Platform.OS === "web"
+                        ? {
+                            tabIndex: 0,
+                            onKeyDown: (e: any) => {
+                                if (e.key !== "Enter" && e.key !== " ") return;
+                                e.preventDefault();
+                                const rect = e.currentTarget?.getBoundingClientRect?.();
+                                onSelectGlossary(
+                                    entry,
+                                    rect ? {x: rect.left + rect.width / 2, y: rect.bottom} : undefined,
+                                );
+                            },
                         }
                         : {};
 
@@ -201,7 +281,11 @@ export function RichGlossaryText({
                         onPress={(e: any) =>
                             onSelectGlossary(entry, extractAnchorFromEvent(e))
                         }
+                        accessible
+                        accessibilityRole="button"
+                        accessibilityLabel={`${seg.content}. Abrir definição de ${entry.term}`}
                         style={styles.glossaryInlineTerm}
+                        {...(accessibilityProps as any)}
                         {...(webHoverProps as any)}
                     >
                         {seg.content}
@@ -266,7 +350,12 @@ const styles = StyleSheet.create({
         color: Colors.accentPrimary,
     },
     glossaryCloseBtn: {
-        padding: 4,
+        // Alvo de toque de 44 px, compensado com margem negativa para não alterar o layout do cabeçalho.
+        width: 44,
+        height: 44,
+        margin: -12,
+        alignItems: "center",
+        justifyContent: "center",
         ...Platform.select({web: {cursor: "pointer" as any}}),
     },
     glossaryTermTitle: {
