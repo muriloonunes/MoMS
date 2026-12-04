@@ -1,14 +1,25 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
-import {Colors} from "@/constants/theme";
+import { Colors } from "@/constants/theme";
 
-export function TopographicBackground() {
+interface TopographicBackgroundProps {
+    /** Rotaciona o fundo em 180° para variar a composição das linhas em relação à tela inicial. */
+    rotated?: boolean;
+}
+
+export function TopographicBackground({ rotated = false }: TopographicBackgroundProps) {
+    const rawId = useId();
+    const patternId = `geoGrid-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
     return (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <View
+            style={[StyleSheet.absoluteFill, styles.container, rotated && styles.rotated]}
+            pointerEvents="none"
+        >
             <Svg width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
                 <Defs>
-                    <Pattern id="geoGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+                    <Pattern id={patternId} width="80" height="80" patternUnits="userSpaceOnUse">
                         <Path
                             d="M 80 0 L 0 0 0 80"
                             fill="none"
@@ -19,7 +30,7 @@ export function TopographicBackground() {
                     </Pattern>
                 </Defs>
 
-                <Rect width="100%" height="100%" fill="url(#geoGrid)" />
+                <Rect width="100%" height="100%" fill={`url(#${patternId})`} />
 
                 <Path
                     d="M -100 180 C 180 120, 320 340, 620 260 C 920 180, 1100 40, 1550 140"
@@ -66,3 +77,12 @@ export function TopographicBackground() {
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        overflow: 'hidden',
+    },
+    rotated: {
+        transform: [{ rotate: '180deg' }],
+    },
+});

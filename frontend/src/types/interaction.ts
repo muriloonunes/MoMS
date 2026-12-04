@@ -45,7 +45,7 @@ export interface InteractionStats {
     totalEvents: number;
     distinctSessions: number;
     eventsByType: Record<InteractionEventType, number>;
-    eventsByNavigationMode: Record<string, number>;
+    sessionsByNavigationMode: Record<string, number>;
     sectionsOpened: CountItem[];
     topSteps: CountItem[];
     topGlossaryTerms: CountItem[];

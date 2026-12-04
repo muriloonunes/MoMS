@@ -149,12 +149,12 @@ public class InteractionService {
             eventsByType.put(EventType.valueOf(item.key()), item.count());
         }
 
-        Map<String, Long> eventsByNavigationMode = new LinkedHashMap<>();
+        Map<String, Long> sessionsByNavigationMode = new LinkedHashMap<>();
         for (NavigationMode mode : NavigationMode.values()) {
-            eventsByNavigationMode.put(mode.name(), 0L);
+            sessionsByNavigationMode.put(mode.name(), 0L);
         }
-        for (CountItem item : repository.countByNavigationMode(start, end)) {
-            eventsByNavigationMode.put(item.key(), item.count());
+        for (CountItem item : repository.countSessionsByNavigationMode(start, end)) {
+            sessionsByNavigationMode.put(item.key(), item.count());
         }
 
         return new StatsResponse(
@@ -163,7 +163,7 @@ public class InteractionService {
                 repository.countInPeriod(start, end),
                 repository.countDistinctSessionsInPeriod(start, end),
                 eventsByType,
-                eventsByNavigationMode,
+                sessionsByNavigationMode,
                 repository.rankTargets(EventType.SECTION_OPENED, start, end, PageRequest.of(0, SECTIONS_RANKING_SIZE)),
                 repository.rankTargets(EventType.STEP_VIEWED, start, end, PageRequest.of(0, limit)),
                 repository.rankTargets(EventType.GLOSSARY_OPENED, start, end, PageRequest.of(0, limit))

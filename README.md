@@ -199,14 +199,14 @@ O período máximo é de 366 dias. Exemplo de resposta:
   "totalEvents": 7,
   "distinctSessions": 2,
   "eventsByType": {"TRAIL_STARTED": 0, "SECTION_OPENED": 2, "STEP_VIEWED": 3, "GLOSSARY_OPENED": 1, "TRAIL_COMPLETED": 1},
-  "eventsByNavigationMode": {"GUIDED": 5, "FREE": 1, "UNSPECIFIED": 1},
+  "sessionsByNavigationMode": {"GUIDED": 1, "FREE": 1, "UNSPECIFIED": 1},
   "sectionsOpened":   [{"key": "1", "count": 1}, {"key": "2", "count": 1}],
   "topSteps":         [{"key": "1:1.1", "count": 2}, {"key": "1:1.2", "count": 1}],
   "topGlossaryTerms": [{"key": "1:bombe", "count": 1}]
 }
 ```
 
-`UNSPECIFIED` reúne eventos anteriores à coluna `navigation_mode`. `sectionsOpened` traz no máximo 5 itens.
+`sessionsByNavigationMode` conta quantas sessões distintas (visitas) utilizaram cada modo de navegação. `UNSPECIFIED` reúne visitas anteriores à coluna `navigation_mode`. `sectionsOpened` traz no máximo 5 itens.
 
 ### Códigos de status
 

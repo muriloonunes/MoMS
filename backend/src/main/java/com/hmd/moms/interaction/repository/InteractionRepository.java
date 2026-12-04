@@ -35,14 +35,17 @@ public interface InteractionRepository extends JpaRepository<Interaction, UUID>,
             """)
     List<CountItem> countByEventType(@Param("from") Instant from, @Param("to") Instant to);
 
+    /**
+     * Conta quantas sessões distintas (visitas) utilizaram cada modo de navegação no período.
+     */
     @Query("""
             select new com.hmd.moms.interaction.domain.CountItem(
-                coalesce(cast(i.navigationMode as string), 'UNSPECIFIED'), count(i))
+                coalesce(cast(i.navigationMode as string), 'UNSPECIFIED'), count(distinct i.sessionId))
             from Interaction i
             where i.occurredAt >= :from and i.occurredAt <= :to
             group by i.navigationMode
             """)
-    List<CountItem> countByNavigationMode(@Param("from") Instant from, @Param("to") Instant to);
+    List<CountItem> countSessionsByNavigationMode(@Param("from") Instant from, @Param("to") Instant to);
 
     /**
      * Ranking de alvos de um tipo de evento, do mais para o menos frequente.

@@ -11,13 +11,16 @@ export type StatsState =
     | { status: "success"; data: InteractionStats };
 
 /**
- * Carrega o resumo de estatísticas dos últimos `periodHours` horas.
+ * Carrega o resumo de estatísticas das últimas `periodHours` horas.
  *
- * O estado é derivado da requisição atual (período + tentativa): trocar o período ou chamar `reload`
- * volta a `loading` sem precisar de `setState` dentro do efeito, e respostas de requisições antigas
- * (ou de um componente já desmontado) são descartadas.
+ * O estado é derivado da requisição atual (período + tentativa), evitando `setState` dentro do
+ * efeito e descartando respostas antigas. Quando já existem dados carregados em tela, novas
+ * atualizações ou trocas de período mantêm os dados visíveis com `isRefreshing: true` em vez de
+ * desmontar o conteúdo para exibir o spinner de tela inteira.
  */
-export function useInteractionStats(periodHours: number): StatsState & { reload: () => void } {
+export function useInteractionStats(
+    periodHours: number
+): StatsState & { isRefreshing: boolean; reload: () => void } {
     const [attempt, setAttempt] = useState(0);
     const [result, setResult] = useState<{ key: string; state: StatsState } | null>(null);
 
@@ -49,6 +52,16 @@ export function useInteractionStats(periodHours: number): StatsState & { reload:
 
     const reload = useCallback(() => setAttempt((value) => value + 1), []);
 
-    const state: StatsState = result?.key === requestKey ? result.state : {status: "loading"};
-    return {...state, reload};
+    const isPending = result?.key !== requestKey;
+    const hasSuccessData = result?.state.status === "success";
+
+    const state: StatsState = !isPending
+        ? result.state
+        : hasSuccessData
+            ? result.state
+            : {status: "loading"};
+
+    const isRefreshing = isPending && hasSuccessData;
+
+    return {...state, isRefreshing, reload};
 }

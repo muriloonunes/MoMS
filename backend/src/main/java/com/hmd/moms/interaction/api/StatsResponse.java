@@ -17,7 +17,7 @@ public record StatsResponse(
         long totalEvents,
         long distinctSessions,
         Map<EventType, Long> eventsByType,
-        Map<String, Long> eventsByNavigationMode,
+        Map<String, Long> sessionsByNavigationMode,
         List<CountItem> sectionsOpened,
         List<CountItem> topSteps,
         List<CountItem> topGlossaryTerms

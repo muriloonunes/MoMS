@@ -89,8 +89,6 @@ export default function HomeScreen() {
                             <View style={styles.ctaRow}>
                                 <PrimaryTrailButton onPress={handleIniciarTrilha}/>
                             </View>
-
-                            <StatsLink onPress={handleAbrirEstatisticas}/>
                         </View>
 
                         <View style={styles.verticalDivider}/>
@@ -115,6 +113,9 @@ export default function HomeScreen() {
                                     />
                                 ))}
                             </View>
+
+                            <View style={styles.statsCatalogSeparator}/>
+                            <StatsCatalogRow isDesktop onPress={handleAbrirEstatisticas}/>
                         </View>
                     </View>
                 </View>
@@ -177,7 +178,8 @@ export default function HomeScreen() {
                             ))}
                         </View>
 
-                        <StatsLink onPress={handleAbrirEstatisticas}/>
+                        <View style={styles.statsCatalogSeparator}/>
+                        <StatsCatalogRow onPress={handleAbrirEstatisticas}/>
                     </View>
                 </View>
             )}
@@ -185,20 +187,71 @@ export default function HomeScreen() {
     );
 }
 
-function StatsLink({onPress}: { onPress: () => void }) {
+function StatsCatalogRow({
+                             isDesktop = false,
+                             onPress,
+                         }: {
+    isDesktop?: boolean;
+    onPress: () => void;
+}) {
     return (
         <Pressable
             onPress={onPress}
-            accessibilityRole="link"
-            accessibilityLabel="Ver estatísticas do museu"
+            accessibilityRole="button"
+            accessibilityLabel="Ver estatísticas de visitação do museu"
             style={({hovered, pressed}: any) => [
-                styles.statsLink,
-                hovered && styles.statsLinkHover,
-                pressed && {opacity: 0.8},
+                styles.statsCatalogRow,
+                isDesktop && styles.statsCatalogRowDesktop,
+                hovered && styles.statsCatalogRowHover,
+                pressed && styles.sectionRowPressed,
             ]}
         >
-            <BarChart3 size={16} color={Colors.textSecondary}/>
-            <Text style={styles.statsLinkText}>Estatísticas do museu</Text>
+            {({hovered}: any) => (
+                <>
+                    <View style={styles.sectionNumberBox}>
+                        <BarChart3
+                            size={18}
+                            color={hovered ? Colors.accentPrimary : Colors.textSecondary}
+                        />
+                    </View>
+
+                    <View style={styles.sectionTileDivider}/>
+
+                    {isDesktop ? (
+                        <View style={styles.sectionDesktopBody}>
+                            <View style={styles.sectionDesktopPeriodBox}>
+                                <Text style={styles.statsCatalogTag}>ACERVO</Text>
+                            </View>
+
+                            <View style={styles.sectionTileDivider}/>
+
+                            <Text
+                                style={[
+                                    styles.statsCatalogTitle,
+                                    hovered && styles.statsCatalogTitleHover,
+                                ]}
+                                numberOfLines={1}
+                            >
+                                Estatísticas do museu
+                            </Text>
+                        </View>
+                    ) : (
+                        <View style={styles.sectionMobileBody}>
+                            <Text style={styles.statsCatalogTag}>ACERVO</Text>
+                            <Text style={styles.statsCatalogTitleMobile}>
+                                Estatísticas do museu
+                            </Text>
+                        </View>
+                    )}
+
+                    <View style={styles.statsCatalogArrowBox}>
+                        <ArrowRight
+                            size={16}
+                            color={hovered ? Colors.accentPrimary : Colors.textSecondary}
+                        />
+                    </View>
+                </>
+            )}
         </Pressable>
     );
 }
@@ -350,25 +403,67 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
-    statsLink: {
+    statsCatalogSeparator: {
+        height: 1,
+        width: '100%',
+        backgroundColor: Colors.borderSubtle,
+        marginVertical: Spacing.md,
+    },
+    statsCatalogRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        alignSelf: 'center',
-        gap: Spacing.sm,
-        minHeight: Layout.minTouchTarget,
-        marginTop: Spacing.md,
+        backgroundColor: 'rgba(31, 26, 23, 0.55)',
+        borderWidth: 1,
+        borderColor: Colors.borderSubtle,
+        borderRadius: Radii.lg,
+        paddingVertical: Spacing.sm + 4,
         paddingHorizontal: Spacing.md,
+        minHeight: 60,
+        gap: Spacing.md,
         ...Platform.select({
-            web: {cursor: 'pointer' as any},
+            web: {
+                cursor: 'pointer' as any,
+                transitionDuration: '150ms' as any,
+            },
         }),
     },
-    statsLinkHover: {
-        opacity: 0.8,
+    statsCatalogRowDesktop: {
+        paddingHorizontal: Spacing.lg,
+        minHeight: 56,
     },
-    statsLinkText: {
-        ...Typography.bodySmall,
+    statsCatalogRowHover: {
+        backgroundColor: Colors.bgElevated,
+        borderColor: Colors.accentPrimary,
+    },
+    statsCatalogTag: {
+        ...Typography.coordinate,
+        color: Colors.textMuted,
+    },
+    statsCatalogTitle: {
+        ...Typography.bodySemiBold,
+        fontSize: 15,
+        lineHeight: 21,
+        flex: 1,
         color: Colors.textSecondary,
-        textDecorationLine: 'underline',
+    },
+    statsCatalogTitleHover: {
+        color: Colors.textPrimary,
+    },
+    statsCatalogTitleMobile: {
+        ...Typography.bodySemiBold,
+        fontSize: 15,
+        lineHeight: 20,
+        color: Colors.textPrimary,
+    },
+    statsCatalogArrowBox: {
+        width: 36,
+        height: 36,
+        borderRadius: Radii.md,
+        backgroundColor: Colors.bgPrimary,
+        borderWidth: 1,
+        borderColor: Colors.borderSubtle,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     mobileWrapper: {
         flex: 1,

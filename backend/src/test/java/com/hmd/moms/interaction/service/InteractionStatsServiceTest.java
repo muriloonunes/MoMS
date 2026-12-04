@@ -41,7 +41,7 @@ class InteractionStatsServiceTest {
     void setUp() {
         service = new InteractionService(repository, Clock.fixed(NOW, ZoneOffset.UTC));
         lenient().when(repository.countByEventType(any(), any())).thenReturn(List.of());
-        lenient().when(repository.countByNavigationMode(any(), any())).thenReturn(List.of());
+        lenient().when(repository.countSessionsByNavigationMode(any(), any())).thenReturn(List.of());
         lenient().when(repository.rankTargets(any(), any(), any(), any())).thenReturn(List.of());
     }
 
@@ -58,7 +58,7 @@ class InteractionStatsServiceTest {
         Instant from = Instant.parse("2026-12-01T00:00:00Z");
         when(repository.countByEventType(eq(from), eq(NOW)))
                 .thenReturn(List.of(new CountItem("STEP_VIEWED", 12), new CountItem("SECTION_OPENED", 3)));
-        when(repository.countByNavigationMode(eq(from), eq(NOW)))
+        when(repository.countSessionsByNavigationMode(eq(from), eq(NOW)))
                 .thenReturn(List.of(new CountItem("GUIDED", 5), new CountItem("UNSPECIFIED", 2)));
 
         StatsResponse stats = service.stats(from, null, null);
@@ -67,9 +67,9 @@ class InteractionStatsServiceTest {
         assertEquals(12L, stats.eventsByType().get(EventType.STEP_VIEWED));
         assertEquals(3L, stats.eventsByType().get(EventType.SECTION_OPENED));
         assertEquals(0L, stats.eventsByType().get(EventType.TRAIL_COMPLETED));
-        assertEquals(5L, stats.eventsByNavigationMode().get("GUIDED"));
-        assertEquals(0L, stats.eventsByNavigationMode().get("FREE"));
-        assertEquals(2L, stats.eventsByNavigationMode().get("UNSPECIFIED"));
+        assertEquals(5L, stats.sessionsByNavigationMode().get("GUIDED"));
+        assertEquals(0L, stats.sessionsByNavigationMode().get("FREE"));
+        assertEquals(2L, stats.sessionsByNavigationMode().get("UNSPECIFIED"));
     }
 
     @Test

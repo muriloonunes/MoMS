@@ -63,12 +63,7 @@ export function FullImageOverlaySlide({
                         : styles.fullImageBottomOverlayMobile,
                 ]}
             >
-                <View
-                    style={[
-                        styles.fullImageTextBackdrop,
-                        step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
-                    ]}
-                >
+                <View style={styles.fullImageTextBackdrop}>
                     {(step.year || step.isBrazil) && (
                         <View style={sharedSlideStyles.metaBadgeRow}>
                             {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
