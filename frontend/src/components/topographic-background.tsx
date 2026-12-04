@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     rotated: {
-        transform: [{ rotate: '180deg' }],
+        transform: [{ rotate: '43deg' }],
     },
 });

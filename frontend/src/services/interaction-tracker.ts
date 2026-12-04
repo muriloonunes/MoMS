@@ -20,8 +20,8 @@ import {getSessionId} from "@/utils/session";
 const MAX_QUEUE = 200;
 const BACKOFF_BASE_MS = 1000;
 const BACKOFF_MAX_MS = 30000;
-/** Após esta quantidade de falhas seguidas o estado passa de "retrying" para "offline". */
-const OFFLINE_AFTER_FAILURES = 3;
+/** Entra em estado `offline` já na 1ª falha transitória (o backoff exponencial segue retentando em segundo plano). */
+const OFFLINE_AFTER_FAILURES = 1;
 
 interface QueuedEvent {
     payload: Parameters<typeof createInteraction>[0];
@@ -32,12 +32,16 @@ let isFlushing = false;
 let consecutiveFailures = 0;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let status: TrackerStatus = "ok";
+let offlineEpisode = 0;
 let appStateHooked = false;
 
 const listeners = new Set<() => void>();
 
 function setStatus(next: TrackerStatus) {
     if (status === next) return;
+    if (next === "offline") {
+        offlineEpisode += 1;
+    }
     status = next;
     listeners.forEach((listener) => listener());
 }
@@ -51,6 +55,11 @@ export function subscribeTracker(listener: () => void): () => void {
 
 export function getTrackerStatus(): TrackerStatus {
     return status;
+}
+
+/** Incrementado a cada nova transição para o estado `offline` (permite dispensar o aviso sem reexibi-lo na mesma queda). */
+export function getOfflineEpisode(): number {
+    return offlineEpisode;
 }
 
 function hookAppState() {

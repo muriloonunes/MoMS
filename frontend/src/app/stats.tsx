@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import {useRouter} from "expo-router";
-import {Activity, BarChart3, Compass, Home, RefreshCw, ServerCrash, Users} from "lucide-react-native";
+import {Activity, ArrowLeft, BarChart3, Compass, Home, RefreshCw, ServerCrash, Users} from "lucide-react-native";
 import Animated, {
     cancelAnimation,
     Easing,
@@ -153,13 +153,23 @@ export default function StatsScreen() {
                             ]}
                         >
                             {({hovered}: any) => (
-                                <>
-                                    <Home
-                                        size={15}
-                                        color={hovered ? Colors.accentPrimary : Colors.textPrimary}
-                                    />
-                                    <Text style={styles.topBarButtonText}>Início</Text>
-                                </>
+                                isDesktop ? (
+                                    <>
+                                        <Home
+                                            size={15}
+                                            color={hovered ? Colors.accentPrimary : Colors.textPrimary}
+                                        />
+                                        <Text style={styles.topBarButtonText}>Início</Text>
+                                    </>
+                                ) : (
+                                    <>
+                                        <ArrowLeft
+                                            size={15}
+                                            color={hovered ? Colors.accentPrimary : Colors.textPrimary}
+                                        />
+                                        <Text style={styles.topBarButtonText}>Voltar</Text>
+                                    </>
+                                )
                             )}
                         </Pressable>
 
@@ -208,7 +218,7 @@ export default function StatsScreen() {
                                 Estatísticas do Museu
                             </Text>
                             <Text style={styles.subtitle}>
-                                Um retrato de como o público percorre o acervo — quais eras mais
+                                Um retrato de como o público percorre o acervo: quais eras mais
                                 despertam curiosidade, os trechos mais lidos e os termos mais
                                 consultados no glossário.
                             </Text>
@@ -655,7 +665,6 @@ const styles = StyleSheet.create({
         ...Typography.body,
         color: Colors.textSecondary,
         marginTop: Spacing.xs,
-        maxWidth: 620,
     },
     periodTrack: {
         flexDirection: "row",
