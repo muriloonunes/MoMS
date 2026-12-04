@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from "react";
 import {Linking, Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import {ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, ExternalLink, Home} from "lucide-react-native";
-import {Colors, Radii, Spacing, Typography} from "@/constants/theme";
+import {Colors, Layout, Radii, Spacing, Typography} from "@/constants/theme";
 import {SECOES, SectionData, SectionSource} from "@/data/museum-section";
 import {normalizeSource} from "../utils";
 
@@ -125,6 +125,8 @@ export function SectionFooterSlide({
                         <View style={styles.footerMobileSecondaryRow}>
                             <Pressable
                                 onPress={onBackHome}
+                                accessibilityRole="button"
+                                accessibilityLabel="Voltar para o início"
                                 style={({hovered, pressed}: any) => [
                                     styles.footerMobileActionBtn,
                                     hovered && {borderColor: Colors.accentPrimary},
@@ -140,6 +142,8 @@ export function SectionFooterSlide({
                             {prevSection && onSelectSection && (
                                 <Pressable
                                     onPress={() => onSelectSection(prevSection.sectionId)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`Voltar para ${prevSection.code}: ${prevSection.title}`}
                                     style={({hovered, pressed}: any) => [
                                         styles.footerMobileActionBtn,
                                         hovered && {borderColor: Colors.accentPrimary},
@@ -156,6 +160,8 @@ export function SectionFooterSlide({
                             {nextSection && onSelectSection && (
                                 <Pressable
                                     onPress={() => onSelectSection(nextSection.sectionId)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`Ir para a próxima seção: ${nextSection.code}, ${nextSection.title}`}
                                     style={({hovered, pressed}: any) => [
                                         styles.footerMobilePrimaryBtn,
                                         hovered && {backgroundColor: Colors.accentPrimaryHover},
@@ -178,6 +184,7 @@ export function SectionFooterSlide({
                             onPress={() => setSourcesExpanded((prev) => !prev)}
                             accessibilityRole="button"
                             accessibilityLabel="Alternar exibição de fontes e referências desta seção"
+                            accessibilityState={{expanded: sourcesExpanded}}
                             style={({hovered, pressed}: any) => [
                                 styles.footerSourcesToggleBtn,
                                 hovered && styles.footerSourcesToggleBtnHover,
@@ -294,6 +301,7 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     footerMobileActionBtn: {
+        minHeight: Layout.minTouchTarget,
         flex: 1,
         flexDirection: "row",
         alignItems: "center",
@@ -313,6 +321,7 @@ const styles = StyleSheet.create({
         color: Colors.textPrimary,
     },
     footerMobilePrimaryBtn: {
+        minHeight: Layout.minTouchTarget,
         flex: 1,
         flexDirection: "row",
         alignItems: "center",
@@ -376,6 +385,7 @@ const styles = StyleSheet.create({
         width: "100%",
     },
     footerSourcesToggleBtn: {
+        minHeight: Layout.minTouchTarget,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
@@ -409,6 +419,7 @@ const styles = StyleSheet.create({
         overflow: "hidden",
     },
     footerSourceItem: {
+        minHeight: Layout.minTouchTarget,
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.sm,

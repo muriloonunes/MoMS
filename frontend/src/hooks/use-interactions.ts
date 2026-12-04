@@ -1,63 +1,27 @@
-import {useCallback, useEffect, useRef, useState} from "react";
-import {ApiError} from "@/services/api";
-import {createInteraction} from "@/services/interaction-service";
-import {InteractionResponse, TrackInteractionInput} from "@/types/interaction";
-import {getSessionId} from "@/utils/session";
+import {useCallback, useSyncExternalStore} from "react";
+import {getTrackerStatus, subscribeTracker, trackInteraction} from "@/services/interaction-tracker";
+import {NavigationMode, TrackerStatus, TrackInteractionInput} from "@/types/interaction";
 
-export function useInteractions() {
-    const [isSending, setIsSending] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [lastInteraction, setLastInteraction] = useState<InteractionResponse | null>(null);
-    const isMountedRef = useRef(true);
-
-    useEffect(() => {
-        return () => {
-            isMountedRef.current = false;
-        };
-    }, []);
-
-    const sendInteraction = useCallback(async (input: TrackInteractionInput) => {
-        if (isMountedRef.current) {
-            setIsSending(true);
-            setError(null);
-        }
-
-        try {
-            const response = await createInteraction({
+/**
+ * Acesso ao registro de interações.
+ *
+ * @param defaultMode modo de navegação aplicado a todo evento que não informe o seu próprio.
+ */
+export function useInteractions(defaultMode?: NavigationMode) {
+    const sendInteraction = useCallback(
+        (input: TrackInteractionInput) => {
+            trackInteraction({
                 ...input,
-                sessionId: getSessionId(),
+                navigationMode: input.navigationMode ?? defaultMode ?? null,
             });
+        },
+        [defaultMode],
+    );
 
-            if (isMountedRef.current) {
-                setLastInteraction(response);
-            }
+    return {sendInteraction};
+}
 
-            return response;
-        } catch (cause) {
-            if (isMountedRef.current) {
-                const message = cause instanceof ApiError
-                    ? cause.message
-                    : "Não foi possível registrar a interação";
-                setError(message);
-            }
-
-            return null;
-        } finally {
-            if (isMountedRef.current) {
-                setIsSending(false);
-            }
-        }
-    }, []);
-
-    const clearError = useCallback(() => {
-        setError(null);
-    }, []);
-
-    return {
-        sendInteraction,
-        isSending,
-        error,
-        lastInteraction,
-        clearError,
-    };
+/** Estado atual da sincronização das interações com a API (`ok`, `retrying` ou `offline`). */
+export function useTrackerStatus(): TrackerStatus {
+    return useSyncExternalStore(subscribeTracker, getTrackerStatus, getTrackerStatus);
 }

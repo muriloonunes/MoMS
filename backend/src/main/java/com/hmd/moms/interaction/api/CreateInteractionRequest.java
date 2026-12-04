@@ -1,6 +1,7 @@
 package com.hmd.moms.interaction.api;
 
 import com.hmd.moms.interaction.domain.EventType;
+import com.hmd.moms.interaction.domain.NavigationMode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -25,6 +26,8 @@ public record CreateInteractionRequest(
         String phase,
 
         @Size(max = 120, message = "targetId deve ter no máximo 120 caracteres")
-        String targetId
+        String targetId,
+
+        NavigationMode navigationMode
 ) {
 }

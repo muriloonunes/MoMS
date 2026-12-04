@@ -49,6 +49,10 @@ public class Interaction {
     @Column(name = "target_id", length = 120, updatable = false)
     private String targetId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "navigation_mode", length = 20, updatable = false)
+    private NavigationMode navigationMode;
+
     protected Interaction() {
     }
 
@@ -58,6 +62,7 @@ public class Interaction {
             String screen,
             String phase,
             String targetId,
+            NavigationMode navigationMode,
             Instant occurredAt
     ) {
         this.sessionId = Objects.requireNonNull(sessionId, "sessionId é obrigatório");
@@ -65,6 +70,7 @@ public class Interaction {
         this.screen = Objects.requireNonNull(screen, "screen é obrigatório");
         this.phase = phase;
         this.targetId = targetId;
+        this.navigationMode = navigationMode;
         this.occurredAt = Objects.requireNonNull(occurredAt, "occurredAt é obrigatório");
     }
 
@@ -74,9 +80,10 @@ public class Interaction {
             String screen,
             String phase,
             String targetId,
+            NavigationMode navigationMode,
             Instant occurredAt
     ) {
-        return new Interaction(sessionId, eventType, screen, phase, targetId, occurredAt);
+        return new Interaction(sessionId, eventType, screen, phase, targetId, navigationMode, occurredAt);
     }
 
     public UUID getId() {
@@ -105,5 +112,9 @@ public class Interaction {
 
     public String getTargetId() {
         return targetId;
+    }
+
+    public NavigationMode getNavigationMode() {
+        return navigationMode;
     }
 }

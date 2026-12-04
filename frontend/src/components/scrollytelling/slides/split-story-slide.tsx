@@ -2,9 +2,9 @@ import React from "react";
 import {StyleSheet, Text, View} from "react-native";
 import {Colors, Layout, Spacing} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
-import {GlossaryEntry} from "@/data/glossary";
-import {RichGlossaryText} from "@/components/glossary-overlay";
+import {GlossarySelectHandler, RichGlossaryText} from "@/components/glossary-overlay";
 import {SplitStepMeta} from "../types";
+import {useResponsive} from "@/hooks/use-responsive";
 import {BrazilFlagIcon} from "../brazil-flag-icon";
 import {sharedSlideStyles} from "../shared-styles";
 
@@ -31,9 +31,10 @@ export function SplitStorySlide({
     sequenceMeta?: SplitStepMeta;
     pageHeight: number;
     isDesktop: boolean;
-    onOpenGlossary: (entry: GlossaryEntry, anchor?: { x: number; y: number }) => void;
+    onOpenGlossary: GlossarySelectHandler;
     onLeaveGlossary: () => void;
 }) {
+    const {fluid} = useResponsive();
     const imageOnLeft = step.imagePosition === "left";
     const isFirstInTrack = (sequenceMeta?.stepIndexInTrack ?? 0) === 0;
     const isLastInTrack =
@@ -58,7 +59,7 @@ export function SplitStorySlide({
 
             {step.title && (
                 <View style={sharedSlideStyles.headingWithFlagRow}>
-                    <Text style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: 24, lineHeight: 30}]}>
+                    <Text accessibilityRole="header" style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: fluid(24, 30), lineHeight: fluid(30, 38)}]}>
                         {step.title}
                     </Text>
                     {step.isBrazil && <BrazilFlagIcon size={22}/>}
@@ -69,7 +70,7 @@ export function SplitStorySlide({
                 text={step.text}
                 style={[
                     sharedSlideStyles.editorialBodyText,
-                    isDesktop ? {fontSize: 18, lineHeight: 30} : {fontSize: 16, lineHeight: 25},
+                    isDesktop ? {fontSize: 18, lineHeight: 30} : {fontSize: fluid(16, 19), lineHeight: fluid(25, 30)},
                 ]}
                 isDesktop={isDesktop}
                 onSelectGlossary={onOpenGlossary}
@@ -172,6 +173,9 @@ const styles = StyleSheet.create({
     },
     splitColMobile: {
         width: "100%",
+        // Em tablets em retrato a coluna não se espalha pela tela inteira: fica centralizada e legível.
+        maxWidth: 720,
+        alignSelf: "center",
         flexDirection: "column",
         paddingHorizontal: Spacing.md,
         paddingTop: 36,

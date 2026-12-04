@@ -6,10 +6,11 @@ import Animated, {
     useAnimatedRef,
     useAnimatedScrollHandler,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
 } from "react-native-reanimated";
 import {ChevronDown, ChevronUp} from "lucide-react-native";
-import {Colors, Radii, Shadows} from "@/constants/theme";
+import {Colors, Layout, Radii, Shadows} from "@/constants/theme";
 import {useResponsive} from "@/hooks/use-responsive";
 import {useInteractions} from "@/hooks/use-interactions";
 import {SectionData} from "@/data/museum-section";
@@ -53,11 +54,13 @@ export type {ScrollytellingStageProps};
  */
 export function ScrollytellingStage({
                                         section,
+                                        navigationMode,
                                         onBackHome,
                                         onSelectSection,
                                     }: ScrollytellingStageProps) {
     const {width, height, isDesktop} = useResponsive();
-    const {sendInteraction} = useInteractions();
+    const reduceMotion = useReducedMotion();
+    const {sendInteraction} = useInteractions(navigationMode);
     const [stageHeight, setStageHeight] = useState(Math.max(height - 56, 560));
 
     const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -131,7 +134,8 @@ export function ScrollytellingStage({
     useEffect(() => {
         if (!activeStep) return;
 
-        void sendInteraction({
+        // Revisitas contam: voltar a um passo gera um novo evento.
+        sendInteraction({
             eventType: "STEP_VIEWED",
             screen: "era",
             phase: "story",
@@ -140,15 +144,17 @@ export function ScrollytellingStage({
     }, [activeStep, section.sectionId, sendInteraction]);
 
     useEffect(() => {
+        // A trilha só termina quando o visitante a percorreu de forma guiada até o rodapé da última seção.
+        if (navigationMode !== "GUIDED") return;
         if (section.sectionId !== "5" || currentPageIndex !== totalPages - 1) return;
 
-        void sendInteraction({
+        sendInteraction({
             eventType: "TRAIL_COMPLETED",
             screen: "era",
             phase: "footer",
             targetId: section.sectionId,
         });
-    }, [currentPageIndex, section.sectionId, sendInteraction, totalPages]);
+    }, [currentPageIndex, navigationMode, section.sectionId, sendInteraction, totalPages]);
 
     // Sincroniza o índice da página ativa levando em conta tanto slides maiores que stageHeight
     // quanto o rodapé mais compacto (quando o scroll atinge o final real do conteúdo).
@@ -205,10 +211,10 @@ export function ScrollytellingStage({
 
             scrollRef.current?.scrollTo({
                 y: targetY,
-                animated: true,
+                animated: !reduceMotion,
             });
         },
-        [totalPages, stageHeight, pageLayouts, scrollRef, contentHeight]
+        [totalPages, stageHeight, pageLayouts, scrollRef, contentHeight, reduceMotion]
     );
 
     // Atalhos de teclado na Web (Setas e PageUp/PageDown) para navegação página a página
@@ -285,7 +291,7 @@ export function ScrollytellingStage({
         }
 
         if (activeGlossary?.entry.id !== entry.id) {
-            void sendInteraction({
+            sendInteraction({
                 eventType: "GLOSSARY_OPENED",
                 screen: "era",
                 phase: "glossary",
@@ -316,6 +322,8 @@ export function ScrollytellingStage({
                 isDesktop={isDesktop}
                 prevSectionId={prevSectionId}
                 nextSectionId={nextSectionId}
+                pageNumber={currentPageIndex + 1}
+                totalPages={totalPages}
                 onBackHome={onBackHome}
                 onSelectSection={onSelectSection}
                 progressBarStyle={progressBarStyle}
@@ -538,8 +546,8 @@ const styles = StyleSheet.create({
         zIndex: 15,
     },
     floatingChevronBtn: {
-        width: 38,
-        height: 38,
+        width: Layout.minTouchTarget,
+        height: Layout.minTouchTarget,
         borderRadius: Radii.full,
         backgroundColor: "rgba(31, 26, 23, 0.88)",
         borderWidth: 1,

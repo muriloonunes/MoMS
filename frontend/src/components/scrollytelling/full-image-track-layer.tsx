@@ -1,6 +1,6 @@
 import React from "react";
 import {StyleSheet, Text, View} from "react-native";
-import {Image} from "expo-image";
+import {SafeImage} from "@/components/safe-image";
 import Animated, {SharedValue} from "react-native-reanimated";
 import {ImageIcon} from "lucide-react-native";
 import Svg, {Defs, LinearGradient, Rect, Stop} from "react-native-svg";
@@ -68,11 +68,12 @@ export function FullImageTrackLayer({
             {containSegments.length > 0 && (
                 <View style={styles.ambientBackdrop} pointerEvents="none">
                     {isSingleFullContainBackdrop ? (
-                        <Image
-                            source={containSegments[0].image as any}
+                        <SafeImage
+                            source={containSegments[0].image!}
                             style={sharedSlideStyles.fullBleedImage}
                             contentFit="cover"
                             blurRadius={45}
+                            variant="backdrop"
                         />
                     ) : (
                         containSegments.map((segment) => (
@@ -84,6 +85,7 @@ export function FullImageTrackLayer({
                                 activeIndex={activeKeyframeIndex}
                                 contentFit="cover"
                                 blurRadius={45}
+                                variant="backdrop"
                                 style={sharedSlideStyles.fullBleedImage}
                             />
                         ))
@@ -104,13 +106,15 @@ export function FullImageTrackLayer({
                                 activeIndex={activeKeyframeIndex}
                                 contentFit={segment.imageFit}
                                 style={sharedSlideStyles.fullBleedImage}
+                                alt={track.keyframes[segment.startIndex]?.alt}
                             />
                         ))
                     ) : (
-                        <Image
-                            source={imageSegments[0].image as any}
+                        <SafeImage
+                            source={imageSegments[0].image!}
                             style={sharedSlideStyles.fullBleedImage}
                             contentFit={imageSegments[0].imageFit}
+                            alt={track.alt}
                         />
                     )
                 ) : (

@@ -22,6 +22,8 @@ export function TopHud({
                            isDesktop,
                            prevSectionId,
                            nextSectionId,
+                           pageNumber,
+                           totalPages,
                            onBackHome,
                            onSelectSection,
                            progressBarStyle,
@@ -30,6 +32,9 @@ export function TopHud({
     isDesktop: boolean;
     prevSectionId: SectionData["sectionId"] | null;
     nextSectionId: SectionData["sectionId"] | null;
+    /** Página atual da seção (começando em 1), usada para anunciar o progresso a leitores de tela. */
+    pageNumber: number;
+    totalPages: number;
     onBackHome: () => void;
     onSelectSection?: (sectionId: SectionData["sectionId"]) => void;
     progressBarStyle: any;
@@ -140,7 +145,11 @@ export function TopHud({
                         onPress={() => canNavigateSections && setMenuOpen((prev) => !prev)}
                         disabled={!canNavigateSections}
                         accessibilityRole="button"
-                        accessibilityLabel={`Seção atual: ${section.code} - ${section.title}. Toque para escolher outra seção.`}
+                        accessibilityLabel={
+                            canNavigateSections
+                                ? `Seção atual: ${section.code} - ${section.title}. Toque para escolher outra seção.`
+                                : `${section.code}: ${section.title}`
+                        }
                         accessibilityState={{expanded: menuOpen}}
                         style={({hovered, pressed}: any) => [
                             styles.hudSectionTrigger,
@@ -272,7 +281,13 @@ export function TopHud({
                 )}
             </View>
 
-            <View style={styles.progressTrack}>
+            <View
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel="Progresso na seção"
+                accessibilityValue={{min: 1, max: totalPages, now: pageNumber, text: `Trecho ${pageNumber} de ${totalPages}`}}
+                style={styles.progressTrack}
+            >
                 <Animated.View style={[styles.progressFill, progressBarStyle]}/>
             </View>
 
