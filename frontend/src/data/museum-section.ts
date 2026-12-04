@@ -594,8 +594,12 @@ export const SECOES: Record<string, SectionData> = {
             {
                 id: '4',
                 layout: 'full-image',
-                image: {uri: 'https://static0.makeuseofimages.com/wordpress/wp-content/uploads/2022/09/muo-tech-explained-floppy-disks.jpg'},
+                image: {uri: 'https://preview.redd.it/floppy-disk-5-25-inch-to-3-5-inch-v0-tr25qajkie391.jpg?width=2400&format=pjpg&auto=webp&s=a0cb626d3e11542af891ae05f9f6d44336278bba'},
                 imageCaption: 'Disquetes',
+                camera: {
+                    desktop: {scale: 1, focusX: 0, focusY: 0},
+                    mobile: {scale: 1.6, focusX: 0, focusY: 0},
+                },
                 title: 'Os vírus em computadores pessoais',
                 text: 'Nos anos 1980, com o sucesso do Apple II e do IBM PC, a computação se tornou doméstica. Na época, a internet ainda era restrita a alguns ambientes, então o principal meio de troca de arquivos entre os usuários eram os [[disquete|disquetes]], e foi por meio deles que os primeiros vírus de computador se espalharam.',
                 isBrazil: false
@@ -673,7 +677,10 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: '414s',
                 layout: "full-image",
                 image: {uri: "https://i.redd.it/p58tx4lyfoib1.jpg"},
-                camera: {scale: 1.35, focusX: 0, focusY: -0.1},
+                camera: {
+                    desktop: {scale: 1.35, focusX: 0, focusY: -0.1},
+                    mobile: {scale: 1, focusX: 0, focusY: -0.1}
+                },
                 text: 'Poucos meses após a estreia do filme, veio à tona o caso de um grupo de jovens de Milwaukee, nos EUA, chamado The 414s, que usou modems domésticos para invadir dezenas de sistemas importantes, como o Laboratório Nacional de Los Alamos e o hospital Memorial Sloan Kettering. O presidente Ronald Reagan ficou tão alarmado após assistir ao filme e saber da invasão dos 414s que impulsionou a criação da primeira lei federal americana contra crimes cibernéticos, a [[cfaa|Computer Fraud and Abuse Act (CFAA)]], em 1986.',
                 isBrazil: false
             },
@@ -692,7 +699,10 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'morris-worm',
                 layout: "full-image",
                 image: {uri: 'https://www.cyberdelianyc.com/images/morris-worm-source-code-floppy-disk-computer-history-museum-intel-free-press-2013oct25-cyberdelianyc.jpg'},
-                camera: {scale: 1.3, focusX: -0.3, focusY: 0},
+                camera: {
+                    desktop: {scale: 1.3, focusX: -0.3, focusY: 0},
+                    mobile: {scale: 2.1, focusX: -0.32, focusY: 0}
+                },
                 text: 'Apesar disso, devido a um erro na lógica da programação, o [[worm|worm]] não verificava se uma máquina já estava infectada antes de tentar invadi-la novamente, e, por causa disso, os computadores recebiam dezenas de cópias do programa ao mesmo tempo, o que esgotava a memória e os travava completamente. Em poucas horas, cerca de 10% de toda a internet da época (o equivalente a 6.000 computadores) ficou fora do ar.',
                 isBrazil: false
             },
@@ -976,9 +986,11 @@ export const SECOES: Record<string, SectionData> = {
                 id: '9.1',
                 layout: 'full-image',
                 image: {uri: 'https://software.sonicwall.com/gav/conficker_world_map.png'},
-                imageFit: 'cover',
                 imageCaption: 'Mapa global de infecções do worm Conficker',
-                camera: {scale: 1.0, focusX: 0, focusY: 0},
+                camera: {
+                    desktop: {scale: 1.0, focusX: 0, focusY: 0},
+                    mobile: {scale: 1.0, focusX: 0, focusY: 0}
+                },
                 year: '2008',
                 title: 'Conficker',
                 text: 'No ano seguinte, em 2008, explorando uma falha no Windows, o [[worm|worm]] Conficker infectou entre 9 e 15 milhões de computadores em mais de 190 países, conectando-os em uma rede gigantesca controlada remotamente, chamada de [[botnet|botnet]]. Embora nunca tenha ativado um ataque realmente destrutivo no final, o Conficker demonstrou o poder de criar um supercomputador distribuído capaz de lançar ataques em massa ou enviar bilhões de mensagens de spam.',
@@ -1005,9 +1017,65 @@ export const SECOES: Record<string, SectionData> = {
         ],
         sources: [
             {
+                label: 'Quem é Phil Zimmermann? - Bit2Me Academy',
+                url: 'https://academy.bit2me.com/pt/quien-es-phil-zimmermann/'
+            },
+            {
+                label: 'DESeAES',
+                url: 'https://www.gta.ufrj.br/grad/10_1/aes/index_files/Page604.htm'
+            },
+            {
+                label: 'O que é SSL? | Camada de Soquete Seguro | Cloudflare',
+                url: 'https://www.cloudflare.com/pt-br/learning/ssl/what-is-ssl/'
+            },
+            {
+                label: 'Kevin Mitnick, hacker and FBI-wanted felon turned security guru, dead at 59 | AP News',
+                url: 'https://apnews.com/article/mitnick-hacker-ghost-wires-cybersecurity-social-engineering-5648301b615635cb4c781f0c220681d9'
+            },
+            {
+                label: 'Kaspersky Threats — CIH',
+                url: 'https://threats.kaspersky.com/br/threat/Virus.Win9x.CIH/'
+            },
+            {
+                label: 'Vírus Chernobyl: o malware que fritava o BIOS do seu PC · Locodigital',
+                url: 'https://locodigital.com.br/tecnologia/virus-chernobyl-cih-malware-que-fritava-bios'
+            },
+            {
+                label: 'CERT.br: Mission and Services',
+                url: 'https://www.cert.br/palestras/certbr-first-arcert2005-1.pdf'
+            },
+            {
+                label: 'Urna eletrônica 25 anos: lançado em 1996, equipamento é o protagonista da maior eleição informatizada do mundo — Tribunal Superior Eleitoral',
+                url: 'https://www.tse.jus.br/imprensa/noticias-tse/2021/Maio/urna-eletronica-25-anos-lancado-em-1996-equipamento-e-o-protagonista-da-maior-eleicao-informatizada-do-mundo'
+            },
+            {
+                label: 'Conheça a evolução da urna eletrônica: de 1996 a 2024 — Tribunal Superior Eleitoral',
+                url: 'https://www.tse.jus.br/comunicacao/noticias/2025/Janeiro/conheca-a-evolucao-da-urna-eletronica-de-1996-a-2024'
+            },
+            {
+                label: 'Entenda o vírus Melissa e por que foi importante — Serasa',
+                url: 'https://www.serasa.com.br/premium/blog/virus-melissa/'
+            },
+            {
                 label: 'ILOVEYOU: vírus clássico enviado por email completa 22 anos - Estadão',
                 url: 'https://www.estadao.com.br/tecmundo/ciberseguranca/238128-iloveyou-virus-classico-enviado-email-completa-22-anos/'
-            }
+            },
+            {
+                label: '“Brazil: a country rich in banking Trojans” | Securelist',
+                url: 'https://securelist.com/brazil-a-country-rich-in-banking-trojans/36269/'
+            },
+            {
+                label: 'BBCBrasil.com | Reporter BBC | Estônia acusa Rússia de \'ataque cibernético\' ao país',
+                url: 'https://www.bbc.com/portuguese/reporterbbc/story/2007/05/070517_estoniaataquesinternetrw'
+            },
+            {
+                label: 'The odd, 8-year legacy of the Conficker worm',
+                url: 'https://www.eset.com/blog/en/home-topics/cybersecurity-protection/odd-8-year-legacy-conficker-worm/'
+            },
+            {
+                label: 'Stuxnet | O que é o Stuxnet?',
+                url: 'https://www.malwarebytes.com/pt-br/stuxnet'
+            },
         ]
     },
     '5': {
@@ -1209,7 +1277,10 @@ export const SECOES: Record<string, SectionData> = {
                 sequenceId: 'quantica',
                 layout: 'full-image',
                 image: {uri: ''},
-                camera: {scale: 1.25, focusX: 0.3, focusY: -0.5},
+                camera: {
+                    desktop: {scale: 1.25, focusX: 0.3, focusY: -0.5},
+                    mobile: {scale: 3, focusX: 0.25, focusY: 0}
+                },
                 year: '2024 – FUTURO',
                 text: 'Quando computadores quânticos de grande escala se tornarem realidade, eles serão capazes de quebrar em poucos minutos a [[criptografia-assimetrica|criptografia de chave pública]] (como o [[rsa|RSA]]), a mesma base matemática criada nos anos 1970 que protege hoje os bancos, o comércio eletrônico e os segredos de Estado. Para evitar um colapso futuro da privacidade global, cientistas e órgãos internacionais já estão implementando a [[criptografia-pos-quantica|Criptografia Pós-Quântica (PQC)]], e em 13 de agosto de 2024 o instituto norte-americano [[nist|NIST]] aprovou os três primeiros padrões dessa nova criptografia, projetados para resistir tanto aos supercomputadores atuais quanto às máquinas quânticas do amanhã, garantindo que a corrida histórica entre criar segredos e quebrá-los continue evoluindo.',
                 isBrazil: false
@@ -1219,7 +1290,39 @@ export const SECOES: Record<string, SectionData> = {
             {
                 label: 'Why did WannaCry spread so quickly? | TI INSIDE Online',
                 url: 'https://www.tiinside.com.br/en/31/05/2017/why-did-wannacry-spread-so-quickly/'
-            }
+            },
+            {
+                label: 'Ataque de ransomware Petya está atingindo computadores ao redor do mundo • Tecnoblog',
+                url: 'https://tecnoblog.net/noticias/ataque-ransomware-petya/'
+            },
+            {
+                label: 'HeartBleed | TechTarget',
+                url: 'https://www.techtarget.com/cybersecurity/definition/Heartbleed'
+            },
+            {
+                label: 'Dez anos da Lei Carolina Dieckmann: a primeira a punir crimes cibernéticos — Senado Notícias',
+                url: 'https://www12.senado.leg.br/noticias/audios/2023/03/dez-anos-da-lei-carolina-dieckmann-a-primeira-a-punir-crimes-ciberneticos\n'
+            },
+            {
+                label: '10 anos do caso Edward Snowden: O que mudou desde então? – IP.rec',
+                url: 'https://ip.rec.br/blog/10-anos-do-caso-edward-snowden-o-que-mudou-desde-entao/'
+            },
+            {
+                label: 'Saiba o que é LGPD e qual o papel do(a) advogado(a) especialista - Politize',
+                url: 'https://www.politize.com.br/guia-carreiras-juridicas/o-que-e-lgpd/'
+            },
+            {
+                label: 'Dados pessoais - Linha do tempo | IDEC',
+                url: 'https://idec.org.br/dadospessoais/linha-do-tempo'
+            },
+            {
+                label: 'Golpes de deepfake se multiplicam e colocam empresas em alerta - Olhar Digital',
+                url: 'https://olhardigital.com.br/2025/08/20/seguranca/golpes-de-deepfake-se-multiplicam-e-colocam-empresas-em-alerta-principalmente-as-do-brasil/'
+            },
+            {
+                label: 'Ataque com PIX de R$ 800 milhões expõe falhas críticas no sistema bancário | Computer Weekly',
+                url: 'https://www.computerweekly.com/br/reportagen/Ataque-com-PIX-de-R-800-milhoes-expoe-falhas-criticas-no-sistema-bancario'
+            },
         ]
     }
 }
