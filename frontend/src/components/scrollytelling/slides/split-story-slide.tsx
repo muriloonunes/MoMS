@@ -1,12 +1,12 @@
 import React from "react";
-import {StyleSheet, Text, View} from "react-native";
+import {StyleSheet, View} from "react-native";
 import {Colors, Layout, Spacing} from "@/constants/theme";
 import {StoryStep} from "@/data/museum-section";
 import {GlossarySelectHandler, RichGlossaryText} from "@/components/glossary-overlay";
 import {SplitStepMeta} from "../types";
 import {useResponsive} from "@/hooks/use-responsive";
-import {BrazilFlagIcon} from "../brazil-flag-icon";
 import {sharedSlideStyles} from "../shared-styles";
+import {StepMetaHeader} from "@/components/scrollytelling/step-meta-header";
 
 /**
  * Slide narrativo para passos com `layout: "split"`.
@@ -47,24 +47,33 @@ export function SplitStorySlide({
             style={[
                 styles.splitTextInner,
                 !isDesktop && styles.splitTextInnerMobile,
-                step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
+                // step.isBrazil && sharedSlideStyles.brazilHighlightBorder,
             ]}
         >
-            {(step.year || (!step.title && step.isBrazil)) && (
-                <View style={sharedSlideStyles.metaBadgeRow}>
-                    {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}
-                    {!step.title && step.isBrazil && <BrazilFlagIcon size={20}/>}
-                </View>
-            )}
+            {/*{(step.year || (!step.title && step.isBrazil)) && (*/}
+            {/*    <View style={sharedSlideStyles.metaBadgeRow}>*/}
+            {/*        {step.year && <Text style={sharedSlideStyles.stepYearText}>{step.year}</Text>}*/}
+            {/*        {!step.title && step.isBrazil && <BrazilFlagIcon size={20}/>}*/}
+            {/*    </View>*/}
+            {/*)}*/}
 
-            {step.title && (
-                <View style={sharedSlideStyles.headingWithFlagRow}>
-                    <Text accessibilityRole="header" style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: fluid(24, 30), lineHeight: fluid(30, 38)}]}>
-                        {step.title}
-                    </Text>
-                    {step.isBrazil && <BrazilFlagIcon size={22}/>}
-                </View>
-            )}
+            {/*{step.title && (*/}
+            {/*    <View style={sharedSlideStyles.headingWithFlagRow}>*/}
+            {/*        <Text accessibilityRole="header" style={[sharedSlideStyles.stepHeadingInline, !isDesktop && {fontSize: fluid(24, 30), lineHeight: fluid(30, 38)}]}>*/}
+            {/*            {step.title}*/}
+            {/*        </Text>*/}
+            {/*        {step.isBrazil && <BrazilFlagIcon size={22}/>}*/}
+            {/*    </View>*/}
+            {/*)}*/}
+
+            <StepMetaHeader
+                year={step.year}
+                title={step.title}
+                isBrazil={step.isBrazil}
+                titleStyle={
+                    !isDesktop && {fontSize: fluid(24, 30), lineHeight: fluid(30, 38)}
+                }
+            />
 
             <RichGlossaryText
                 text={step.text}

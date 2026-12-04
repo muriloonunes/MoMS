@@ -24,23 +24,6 @@ export const sharedSlideStyles = StyleSheet.create({
         ...Typography.coordinate,
         color: Colors.accentPrimary,
     },
-    brazilHighlightBorder: {
-        borderLeftWidth: 3,
-        borderLeftColor: Colors.accentBrazil,
-        paddingLeft: Spacing.md,
-    },
-    headingWithFlagRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: 10,
-        marginBottom: Spacing.md,
-    },
-    stepHeadingInline: {
-        ...Typography.h1,
-        color: Colors.textPrimary,
-        flexShrink: 1,
-    },
     stepHeading: {
         ...Typography.h1,
         color: Colors.textPrimary,

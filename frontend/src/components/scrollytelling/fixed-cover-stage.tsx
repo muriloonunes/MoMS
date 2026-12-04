@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {StyleSheet, Text, View} from "react-native";
 import {SafeImage} from "@/components/safe-image";
 import Animated, {Extrapolation, interpolate, SharedValue, useAnimatedStyle} from "react-native-reanimated";
@@ -42,11 +42,12 @@ export function FixedCoverStage({
     const validCover = hasValidImage(section.coverImage);
     const hasExtra = coverPagesCount === 2;
     const coverEndScroll = (coverPagesCount - 1) * pageHeight;
-    const [extraTextHeight, setExtraTextHeight] = useState(0);
-
-    useEffect(() => {
-        setExtraTextHeight(0);
-    }, [section.sectionId]);
+    const [extraTextMetric, setExtraTextMetric] = useState<{
+        sectionId: SectionData["sectionId"];
+        height: number;
+    }>({sectionId: section.sectionId, height: 0});
+    const extraTextHeight =
+        extraTextMetric.sectionId === section.sectionId ? extraTextMetric.height : 0;
 
     // Zoom gradual na imagem de capa e corte de visibilidade após sair da área da capa
     const imageAnimStyle = useAnimatedStyle(() => {
@@ -195,7 +196,7 @@ export function FixedCoverStage({
                                 onLayout={(e) => {
                                     const measured = Math.ceil(e.nativeEvent.layout.height);
                                     if (measured > 0 && Math.abs(measured - extraTextHeight) > 1) {
-                                        setExtraTextHeight(measured);
+                                        setExtraTextMetric({sectionId: section.sectionId, height: measured});
                                     }
                                 }}
                             >

@@ -50,9 +50,10 @@ export function SplitTrackLayer({
     );
 
     // Limites máximos disponíveis para a coluna/painel de imagem
+    // Em tablets em retrato (!isDesktop com largura > 720px), acompanha o teto de 720px da coluna em SplitStorySlide
     const maxPaneWidth = isDesktop
         ? Math.min(stageWidth, Layout.maxContentWidth) * 0.52 - Spacing.lg * 2
-        : stageWidth - Spacing.md * 2;
+        : Math.min(stageWidth, 720) - Spacing.md * 2;
     const maxPaneHeight = isDesktop
         ? Math.min(pageHeight * 0.72, 680)
         : pageHeight * 0.40;
