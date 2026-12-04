@@ -1,11 +1,25 @@
 import {Platform} from "react-native";
+import Constants from "expo-constants";
 
-const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-const defaultApiUrl = Platform.OS === "android"
-    ? "http://10.0.2.2:8080"
-    : "http://localhost:8080";
+const getBaseUrl = (): string => {
+    const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+    if (configuredUrl) {
+        return `${configuredUrl.replace(/\/+$/, '')}`;
+    }
 
-export const API_BASE_URL = (configuredApiUrl || defaultApiUrl).replace(/\/+$/, "");
+    const hostUri = Constants.expoConfig?.hostUri;
+    if (hostUri && Platform.OS !== 'web') {
+        const ip = hostUri.split(':')[0];
+        if (!ip.includes('exp.direct') && !ip.includes('ngrok')) {
+            return `http://${ip}:8080`;
+        }
+    }
+
+    const localHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+    return `http://${localHost}:8080`;
+};
+
+export const API_BASE_URL = getBaseUrl();
 
 /** Tempo máximo de espera por uma resposta da API. */
 export const DEFAULT_TIMEOUT_MS = 5000;
@@ -89,6 +103,8 @@ export async function apiFetch<T>(
     } else {
         externalSignal?.addEventListener("abort", abortFromOutside);
     }
+
+    console.log("API_BASE_URL", `${API_BASE_URL}${path}`);
 
     let response: Response;
     try {
