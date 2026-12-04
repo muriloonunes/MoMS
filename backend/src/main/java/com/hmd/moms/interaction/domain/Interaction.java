@@ -9,11 +9,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import lombok.Getter;
 
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
+@Getter
 @Entity
 @Table(
         name = "interactions",
@@ -86,35 +88,4 @@ public class Interaction {
         return new Interaction(sessionId, eventType, screen, phase, targetId, navigationMode, occurredAt);
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public Instant getOccurredAt() {
-        return occurredAt;
-    }
-
-    public EventType getEventType() {
-        return eventType;
-    }
-
-    public String getScreen() {
-        return screen;
-    }
-
-    public String getPhase() {
-        return phase;
-    }
-
-    public UUID getSessionId() {
-        return sessionId;
-    }
-
-    public String getTargetId() {
-        return targetId;
-    }
-
-    public NavigationMode getNavigationMode() {
-        return navigationMode;
-    }
 }

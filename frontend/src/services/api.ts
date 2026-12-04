@@ -104,8 +104,6 @@ export async function apiFetch<T>(
         externalSignal?.addEventListener("abort", abortFromOutside);
     }
 
-    console.log("API_BASE_URL", `${API_BASE_URL}${path}`);
-
     let response: Response;
     try {
         response = await fetch(`${API_BASE_URL}${path}`, {

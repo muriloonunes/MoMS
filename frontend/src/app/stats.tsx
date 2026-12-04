@@ -1,5 +1,14 @@
 import React, {useEffect, useState} from "react";
-import {ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
+import {
+    ActivityIndicator,
+    Platform,
+    Pressable,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
 import {useRouter} from "expo-router";
 import {Activity, ArrowLeft, BarChart3, Compass, Home, RefreshCw, ServerCrash, Users} from "lucide-react-native";
 import Animated, {
@@ -117,7 +126,10 @@ export default function StatsScreen() {
     const router = useRouter();
     const {isDesktop, isTablet} = useResponsive();
     const [periodHours, setPeriodHours] = useState<number>(PERIODS[1].hours);
+    const [pullRefreshOrigin, setPullRefreshOrigin] = useState(false);
     const stats = useInteractionStats(periodHours);
+
+    const isPullRefreshing = pullRefreshOrigin && stats.isRefreshing;
 
     const handleBack = () => {
         if (Platform.OS !== "web" && router.canGoBack()) {
@@ -127,9 +139,94 @@ export default function StatsScreen() {
         }
     };
 
+    const handleManualRefresh = () => {
+        setPullRefreshOrigin(false);
+        stats.reload();
+    };
+
+    const handlePullRefresh = () => {
+        setPullRefreshOrigin(true);
+        stats.reload();
+    };
+
+    const handleSelectPeriod = (hours: number) => {
+        setPullRefreshOrigin(false);
+        setPeriodHours(hours);
+    };
+
     return (
         <ScreenContainer fullBleed scrollable={false}>
             <TopographicBackground rotated/>
+
+            {!isDesktop && (
+                <View style={styles.mobileAppBar}>
+                    <View
+                        style={[
+                            styles.mobileAppBarInner,
+                            isTablet && styles.contentTablet,
+                        ]}
+                    >
+                        <Pressable
+                            onPress={handleBack}
+                            hitSlop={8}
+                            accessibilityRole="button"
+                            accessibilityLabel="Voltar para a página inicial do museu"
+                            style={({hovered, pressed}: any) => [
+                                styles.mobileIconButton,
+                                (hovered || pressed) && styles.mobileIconButtonActive,
+                            ]}
+                        >
+                            {({hovered}: any) => (
+                                <ArrowLeft
+                                    size={20}
+                                    color={hovered ? Colors.accentPrimary : Colors.textPrimary}
+                                />
+                            )}
+                        </Pressable>
+
+                        <Text
+                            accessibilityRole="header"
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                            style={styles.mobileAppBarTitle}
+                        >
+                            Estatísticas do Museu
+                        </Text>
+
+                        {stats.status === "success" && (
+                            <Pressable
+                                onPress={handleManualRefresh}
+                                disabled={stats.isRefreshing}
+                                hitSlop={8}
+                                accessibilityRole="button"
+                                accessibilityLabel="Atualizar registros de visitação"
+                                accessibilityState={{
+                                    busy: stats.isRefreshing,
+                                    disabled: stats.isRefreshing,
+                                }}
+                                style={({hovered, pressed}: any) => [
+                                    styles.mobileIconButton,
+                                    !stats.isRefreshing &&
+                                        (hovered || pressed) &&
+                                        styles.mobileIconButtonActive,
+                                ]}
+                            >
+                                {({hovered}: any) => (
+                                    <SpinningRefreshIcon
+                                        size={18}
+                                        spinning={stats.isRefreshing && !isPullRefreshing}
+                                        color={
+                                            stats.isRefreshing || hovered
+                                                ? Colors.accentPrimary
+                                                : Colors.textSecondary
+                                        }
+                                    />
+                                )}
+                            </Pressable>
+                        )}
+                    </View>
+                </View>
+            )}
 
             <ScrollView
                 style={styles.scrollView}
@@ -138,22 +235,33 @@ export default function StatsScreen() {
                     isDesktop && styles.scrollContentDesktop,
                 ]}
                 showsVerticalScrollIndicator={isDesktop}
+                refreshControl={
+                    !isDesktop && Platform.OS !== "web" && stats.status === "success" ? (
+                        <RefreshControl
+                            refreshing={isPullRefreshing}
+                            onRefresh={handlePullRefresh}
+                            tintColor={Colors.accentPrimary}
+                            colors={[Colors.accentPrimary]}
+                            progressBackgroundColor={Colors.bgElevated}
+                        />
+                    ) : undefined
+                }
             >
                 <View style={[styles.content, isTablet && !isDesktop && styles.contentTablet]}>
-                    <View style={styles.topBar}>
-                        <Pressable
-                            onPress={handleBack}
-                            hitSlop={6}
-                            accessibilityRole="button"
-                            accessibilityLabel="Voltar para a página inicial do museu"
-                            style={({hovered, pressed}: any) => [
-                                styles.topBarButton,
-                                hovered && styles.topBarButtonHover,
-                                pressed && {opacity: 0.8},
-                            ]}
-                        >
-                            {({hovered}: any) => (
-                                isDesktop ? (
+                    {isDesktop && (
+                        <View style={styles.topBar}>
+                            <Pressable
+                                onPress={handleBack}
+                                hitSlop={6}
+                                accessibilityRole="button"
+                                accessibilityLabel="Voltar para a página inicial do museu"
+                                style={({hovered, pressed}: any) => [
+                                    styles.topBarButton,
+                                    hovered && styles.topBarButtonHover,
+                                    pressed && {opacity: 0.8},
+                                ]}
+                            >
+                                {({hovered}: any) => (
                                     <>
                                         <Home
                                             size={15}
@@ -161,63 +269,55 @@ export default function StatsScreen() {
                                         />
                                         <Text style={styles.topBarButtonText}>Início</Text>
                                     </>
-                                ) : (
-                                    <>
-                                        <ArrowLeft
-                                            size={15}
-                                            color={hovered ? Colors.accentPrimary : Colors.textPrimary}
-                                        />
-                                        <Text style={styles.topBarButtonText}>Voltar</Text>
-                                    </>
-                                )
-                            )}
-                        </Pressable>
-
-                        {stats.status === "success" && (
-                            <Pressable
-                                onPress={stats.reload}
-                                disabled={stats.isRefreshing}
-                                hitSlop={6}
-                                accessibilityRole="button"
-                                accessibilityLabel="Atualizar registros de visitação"
-                                accessibilityState={{
-                                    busy: stats.isRefreshing,
-                                    disabled: stats.isRefreshing,
-                                }}
-                                style={({hovered, pressed}: any) => [
-                                    styles.topBarButton,
-                                    hovered && !stats.isRefreshing && styles.topBarButtonHover,
-                                    pressed && !stats.isRefreshing && {opacity: 0.8},
-                                ]}
-                            >
-                                {({hovered}: any) => (
-                                    <>
-                                        <SpinningRefreshIcon
-                                            spinning={stats.isRefreshing}
-                                            color={
-                                                stats.isRefreshing || hovered
-                                                    ? Colors.accentPrimary
-                                                    : Colors.textSecondary
-                                            }
-                                        />
-                                        {isDesktop && (
-                                            <Text style={styles.topBarSecondaryText}>Atualizar</Text>
-                                        )}
-                                    </>
                                 )}
                             </Pressable>
-                        )}
-                    </View>
+
+                            {stats.status === "success" && (
+                                <Pressable
+                                    onPress={handleManualRefresh}
+                                    disabled={stats.isRefreshing}
+                                    hitSlop={6}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Atualizar registros de visitação"
+                                    accessibilityState={{
+                                        busy: stats.isRefreshing,
+                                        disabled: stats.isRefreshing,
+                                    }}
+                                    style={({hovered, pressed}: any) => [
+                                        styles.topBarButton,
+                                        hovered && !stats.isRefreshing && styles.topBarButtonHover,
+                                        pressed && !stats.isRefreshing && {opacity: 0.8},
+                                    ]}
+                                >
+                                    {({hovered}: any) => (
+                                        <>
+                                            <SpinningRefreshIcon
+                                                spinning={stats.isRefreshing}
+                                                color={
+                                                    stats.isRefreshing || hovered
+                                                        ? Colors.accentPrimary
+                                                        : Colors.textSecondary
+                                                }
+                                            />
+                                            <Text style={styles.topBarSecondaryText}>Atualizar</Text>
+                                        </>
+                                    )}
+                                </Pressable>
+                            )}
+                        </View>
+                    )}
 
                     <View style={[styles.heroRow, isDesktop && styles.heroRowDesktop]}>
                         <View style={styles.heroTextBlock}>
-                            <Text
-                                accessibilityRole="header"
-                                style={[styles.title, isDesktop && styles.titleDesktop]}
-                            >
-                                Estatísticas do Museu
-                            </Text>
-                            <Text style={styles.subtitle}>
+                            {isDesktop && (
+                                <Text
+                                    accessibilityRole="header"
+                                    style={[styles.title, styles.titleDesktop]}
+                                >
+                                    Estatísticas do Museu
+                                </Text>
+                            )}
+                            <Text style={[styles.subtitle, !isDesktop && styles.subtitleMobile]}>
                                 Um retrato de como o público percorre o acervo: quais eras mais
                                 despertam curiosidade, os trechos mais lidos e os termos mais
                                 consultados no glossário.
@@ -234,7 +334,7 @@ export default function StatsScreen() {
                                 return (
                                     <Pressable
                                         key={period.hours}
-                                        onPress={() => setPeriodHours(period.hours)}
+                                        onPress={() => handleSelectPeriod(period.hours)}
                                         accessibilityRole="radio"
                                         accessibilityState={{selected}}
                                         accessibilityLabel={period.accessibilityLabel}
@@ -546,7 +646,15 @@ function RankingCard({
     );
 }
 
-function SpinningRefreshIcon({spinning, color}: { spinning: boolean; color: string }) {
+function SpinningRefreshIcon({
+                                 spinning,
+                                 color,
+                                 size = 14,
+                             }: {
+    spinning: boolean;
+    color: string;
+    size?: number;
+}) {
     const rotation = useSharedValue(0);
 
     useEffect(() => {
@@ -571,12 +679,53 @@ function SpinningRefreshIcon({spinning, color}: { spinning: boolean; color: stri
 
     return (
         <Animated.View style={animatedStyle}>
-            <RefreshCw size={14} color={color}/>
+            <RefreshCw size={size} color={color}/>
         </Animated.View>
     );
 }
 
 const styles = StyleSheet.create({
+    mobileAppBar: {
+        width: "100%",
+        zIndex: 10,
+        backgroundColor: "rgba(20, 17, 15, 0.92)",
+        borderBottomWidth: 1,
+        borderBottomColor: Colors.borderSubtle,
+        paddingHorizontal: Spacing.sm,
+    },
+    mobileAppBarInner: {
+        width: "100%",
+        alignSelf: "center",
+        flexDirection: "row",
+        alignItems: "center",
+        height: 54,
+        gap: Spacing.xs + 2,
+    },
+    mobileIconButton: {
+        width: 40,
+        height: 40,
+        borderRadius: Radii.full,
+        alignItems: "center",
+        justifyContent: "center",
+        ...Platform.select({
+            web: {
+                cursor: "pointer" as any,
+                transitionDuration: "150ms" as any,
+            },
+        }),
+    },
+    mobileIconButtonActive: {
+        backgroundColor: Colors.bgElevated,
+    },
+    mobileAppBarTitle: {
+        ...Typography.h3,
+        fontFamily: Fonts.display,
+        fontSize: 19,
+        lineHeight: 24,
+        letterSpacing: -0.3,
+        color: Colors.textPrimary,
+        flex: 1,
+    },
     scrollView: {
         flex: 1,
     },
@@ -647,10 +796,6 @@ const styles = StyleSheet.create({
         flex: 1,
         gap: Spacing.xs,
     },
-    heroKicker: {
-        ...Typography.coordinate,
-        color: Colors.accentPrimary,
-    },
     title: {
         ...Typography.heroTitle,
         fontSize: 32,
@@ -665,6 +810,11 @@ const styles = StyleSheet.create({
         ...Typography.body,
         color: Colors.textSecondary,
         marginTop: Spacing.xs,
+    },
+    subtitleMobile: {
+        ...Typography.bodySmall,
+        lineHeight: 21,
+        marginTop: 0,
     },
     periodTrack: {
         flexDirection: "row",
