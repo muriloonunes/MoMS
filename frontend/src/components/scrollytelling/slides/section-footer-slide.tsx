@@ -122,6 +122,24 @@ export function SectionFooterSlide({
                     <View style={styles.footerMobileCol}>
                         {nextBanner}
 
+                        {nextSection && onSelectSection && (
+                            <Pressable
+                                onPress={() => onSelectSection(nextSection.sectionId)}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Ir para a próxima seção: ${nextSection.code}, ${nextSection.title}`}
+                                style={({hovered, pressed}: any) => [
+                                    styles.footerMobilePrimaryBtn,
+                                    hovered && {backgroundColor: Colors.accentPrimaryHover},
+                                    pressed && {opacity: 0.9},
+                                ]}
+                            >
+                                <Text style={styles.footerMobilePrimaryBtnText} numberOfLines={1}>
+                                    Próxima seção
+                                </Text>
+                                <ArrowRight size={16} color={Colors.textInverse}/>
+                            </Pressable>
+                        )}
+
                         <View style={styles.footerMobileSecondaryRow}>
                             <Pressable
                                 onPress={onBackHome}
@@ -152,26 +170,8 @@ export function SectionFooterSlide({
                                 >
                                     <ArrowLeft size={16} color={Colors.textSecondary}/>
                                     <Text style={styles.footerMobileActionText} numberOfLines={1}>
-                                        {prevSection.code}
+                                        Anterior
                                     </Text>
-                                </Pressable>
-                            )}
-
-                            {nextSection && onSelectSection && (
-                                <Pressable
-                                    onPress={() => onSelectSection(nextSection.sectionId)}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`Ir para a próxima seção: ${nextSection.code}, ${nextSection.title}`}
-                                    style={({hovered, pressed}: any) => [
-                                        styles.footerMobilePrimaryBtn,
-                                        hovered && {backgroundColor: Colors.accentPrimaryHover},
-                                        pressed && {opacity: 0.9},
-                                    ]}
-                                >
-                                    <Text style={styles.footerMobilePrimaryBtnText} numberOfLines={1}>
-                                        Próxima seção
-                                    </Text>
-                                    <ArrowRight size={16} color={Colors.textInverse}/>
                                 </Pressable>
                             )}
                         </View>
@@ -321,21 +321,21 @@ const styles = StyleSheet.create({
         color: Colors.textPrimary,
     },
     footerMobilePrimaryBtn: {
-        minHeight: Layout.minTouchTarget,
-        flex: 1,
+        minHeight: Layout.minTouchTarget + 4,
+        width: "100%",
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
         backgroundColor: Colors.accentPrimary,
         borderRadius: Radii.md,
-        paddingVertical: 12,
+        paddingVertical: 13,
         paddingHorizontal: Spacing.md,
         ...Platform.select({web: {cursor: "pointer" as any}}),
     },
     footerMobilePrimaryBtnText: {
         ...Typography.bodySemiBold,
-        fontSize: 13,
+        fontSize: 14,
         color: Colors.textInverse,
     },
     footerNextFeatureCard: {
