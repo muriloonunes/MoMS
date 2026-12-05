@@ -17,11 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Testes unitários das regras de validação de entrada de {@link CreateInteractionRequest}:
- * só JUnit e o validador do Bean Validation, sem Spring, MockMvc ou mocks.
  */
 class CreateInteractionRequestValidationTest {
 
-    private static final String SESSION_ID = "7d8c2b7f-87bb-4f62-a94b-c75d1cb97a25";
+    private static final String SESSION_ID =
+            "7d8c2b7f-87bb-4f62-a94b-c75d1cb97a25";
 
     private static ValidatorFactory factory;
     private static Validator validator;
@@ -71,7 +71,8 @@ class CreateInteractionRequestValidationTest {
     @Test
     void deveRejeitarCamposAcimaDoTamanhoMaximo() {
         CreateInteractionRequest request = new CreateInteractionRequest(
-                SESSION_ID, EventType.GLOSSARY_OPENED, "x".repeat(81), "y".repeat(81), "z".repeat(121), null);
+                SESSION_ID, EventType.GLOSSARY_OPENED,
+                "x".repeat(81), "y".repeat(81), "z".repeat(121), null);
 
         assertEquals(Set.of("screen", "phase", "targetId"), camposInvalidos(request));
     }
