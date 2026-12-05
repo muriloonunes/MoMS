@@ -15,7 +15,7 @@ import {useResponsive} from "@/hooks/use-responsive";
 import {useInteractions} from "@/hooks/use-interactions";
 import {SectionData} from "@/data/museum-section";
 import {GlossaryEntry} from "@/data/glossary";
-import {ActiveGlossaryState, GlossaryOverlay} from "@/components/glossary-overlay";
+import {ActiveGlossaryState, GlossaryAnchor, GlossaryOverlay} from "@/components/glossary-overlay";
 import {scheduleOnRN} from "react-native-worklets";
 import {PageLayoutMetric, ScrollytellingStageProps} from "@/components/scrollytelling/types";
 import {buildFullImageTracks, buildSplitTracks} from "@/components/scrollytelling/utils";
@@ -67,12 +67,14 @@ export function ScrollytellingStage({
     const scrollY = useSharedValue(0);
     const contentHeight = useSharedValue(0);
     const [activeGlossary, setActiveGlossary] = useState<ActiveGlossaryState | null>(null);
+    const [glossaryOpen, setGlossaryOpen] = useState(false);
     const [currentPageIndex, setCurrentPageIndex] = useState(0);
     const [measuredHeightsBySection, setMeasuredHeightsBySection] = useState<{
         sectionId: SectionData["sectionId"];
         heights: Record<number, number>;
     }>({sectionId: section.sectionId, heights: {}});
     const hoverCloseTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const glossaryScrollStateRef = useRef({open: false, openScrollY: 0, isDesktop: false});
 
     // Se a seção possuir extraText, a capa ocupa 2 páginas de scroll em vez de 1
     const hasExtraIntroPage = Boolean(section.extraText && section.extraText.trim().length > 0);
@@ -159,6 +161,12 @@ export function ScrollytellingStage({
     // Sincroniza o índice da página ativa levando em conta tanto slides maiores que stageHeight
     // quanto o rodapé mais compacto (quando o scroll atinge o final real do conteúdo).
     const updatePageIndex = useCallback((offsetY: number, currentContentHeight: number) => {
+        const glossaryScroll = glossaryScrollStateRef.current;
+        if (glossaryScroll.open && glossaryScroll.isDesktop && Math.abs(offsetY - glossaryScroll.openScrollY) > 130) {
+            glossaryScroll.open = false;
+            setGlossaryOpen(false);
+        }
+
         const {
             pageLayouts: layouts,
             stageHeight: currentStageHeight,
@@ -283,14 +291,26 @@ export function ScrollytellingStage({
         [section.steps, coverPagesCount, isDesktop]
     );
 
-    // Gerenciamento de abertura e fechamento com atraso (hover delay no desktop) do glossário
-    const handleOpenGlossary = (entry: GlossaryEntry, anchor?: { x: number; y: number }) => {
+    useEffect(() => {
+        glossaryScrollStateRef.current.isDesktop = isDesktop;
+        glossaryScrollStateRef.current.open = glossaryOpen;
+    }, [isDesktop, glossaryOpen]);
+
+    useEffect(() => {
+        return () => {
+            if (hoverCloseTimeout.current) {
+                clearTimeout(hoverCloseTimeout.current);
+            }
+        };
+    }, []);
+
+    const handleOpenGlossary = (entry: GlossaryEntry, anchor?: GlossaryAnchor) => {
         if (hoverCloseTimeout.current) {
             clearTimeout(hoverCloseTimeout.current);
             hoverCloseTimeout.current = null;
         }
 
-        if (activeGlossary?.entry.id !== entry.id) {
+        if (activeGlossary?.entry.id !== entry.id || !glossaryOpen) {
             sendInteraction({
                 eventType: "GLOSSARY_OPENED",
                 screen: "era",
@@ -299,13 +319,22 @@ export function ScrollytellingStage({
             });
         }
 
+        glossaryScrollStateRef.current = {
+            open: true,
+            openScrollY: scrollY.value,
+            isDesktop,
+        };
         setActiveGlossary({entry, anchor});
+        setGlossaryOpen(true);
     };
 
     const handleScheduleCloseGlossary = () => {
         if (!isDesktop) return;
         if (hoverCloseTimeout.current) clearTimeout(hoverCloseTimeout.current);
-        hoverCloseTimeout.current = setTimeout(() => setActiveGlossary(null), 180);
+        hoverCloseTimeout.current = setTimeout(() => {
+            hoverCloseTimeout.current = null;
+            setGlossaryOpen(false);
+        }, 220);
     };
 
     const handleCancelCloseGlossary = () => {
@@ -313,7 +342,40 @@ export function ScrollytellingStage({
             clearTimeout(hoverCloseTimeout.current);
             hoverCloseTimeout.current = null;
         }
+        if (activeGlossary) {
+            setGlossaryOpen(true);
+        }
     };
+
+    const handleRequestCloseGlossary = useCallback(() => {
+        if (hoverCloseTimeout.current) {
+            clearTimeout(hoverCloseTimeout.current);
+            hoverCloseTimeout.current = null;
+        }
+        setGlossaryOpen(false);
+    }, []);
+
+    const handleGlossaryExited = useCallback(() => {
+        setGlossaryOpen(false);
+        setActiveGlossary(null);
+    }, []);
+
+    const handleForwardWheelScroll = useCallback(
+        (deltaY: number) => {
+            if (Platform.OS !== "web" || !deltaY) return;
+            const current = scrollRef.current as any;
+            const scrollNode = current?.getScrollableNode?.() ?? current;
+            if (typeof scrollNode?.scrollBy === "function") {
+                scrollNode.scrollBy({top: deltaY});
+                return;
+            }
+            scrollRef.current?.scrollTo({
+                y: Math.max(0, scrollY.value + deltaY),
+                animated: false,
+            });
+        },
+        [scrollRef, scrollY]
+    );
 
     return (
         <View style={styles.root}>
@@ -508,12 +570,15 @@ export function ScrollytellingStage({
 
             <GlossaryOverlay
                 activeState={activeGlossary}
+                isOpen={glossaryOpen}
                 isDesktop={isDesktop}
                 viewportWidth={width}
                 viewportHeight={height}
                 onHoverEnter={handleCancelCloseGlossary}
                 onHoverLeave={handleScheduleCloseGlossary}
-                onClose={() => setActiveGlossary(null)}
+                onRequestClose={handleRequestCloseGlossary}
+                onClose={handleGlossaryExited}
+                onWheelScroll={handleForwardWheelScroll}
             />
         </View>
     );

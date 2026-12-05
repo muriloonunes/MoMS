@@ -1,22 +1,44 @@
-import React, {useEffect, useMemo, useState} from "react";
-import {Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
-import Animated from "react-native-reanimated";
+import React, {ComponentRef, useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {
+    Modal,
+    PanResponder,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    useWindowDimensions,
+    View,
+} from "react-native";
+import Animated, {
+    Easing,
+    Extrapolation,
+    interpolate,
+    interpolateColor,
+    SharedValue,
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+    withTiming,
+} from "react-native-reanimated";
+import {scheduleOnRN} from "react-native-worklets";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
-import {Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Compass, Home, X} from "lucide-react-native";
+import {Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Home, X} from "lucide-react-native";
 import {Colors, Radii, Shadows, Spacing, Typography} from "@/constants/theme";
 import {SECOES, SectionData} from "@/data/museum-section";
 
-/**
- * Barra superior fixa (HUD) exibida durante toda a leitura da seção.
- *
- * Contém:
- * - Botão de retorno à tela inicial (`Home`);
- * - Seletor interativo da seção ativa (abre dropdown centralizado no desktop e bottom sheet no mobile
- *   para pular diretamente para qualquer era do museu);
- * - Atalhos diretos para seção anterior e próxima seção (botões rotulados no desktop e botões
- *   compactos de seta no mobile);
- * - Barra de progresso horizontal de 2px na base que reflete o percentual rolado na seção.
- */
+interface TriggerRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    hudBottom: number;
+}
+
+const EASE_OUT_FLUID = Easing.bezier(0.22, 1, 0.36, 1);
+const EASE_CLOSE_DESKTOP = Easing.bezier(0.32, 0.72, 0, 1);
+const EASE_IN_OUT_SMOOTH = Easing.bezier(0.4, 0, 0.2, 1);
+
 export function TopHud({
                            section,
                            isDesktop,
@@ -32,7 +54,6 @@ export function TopHud({
     isDesktop: boolean;
     prevSectionId: SectionData["sectionId"] | null;
     nextSectionId: SectionData["sectionId"] | null;
-    /** Página atual da seção (começando em 1), usada para anunciar o progresso a leitores de tela. */
     pageNumber: number;
     totalPages: number;
     onBackHome: () => void;
@@ -40,7 +61,18 @@ export function TopHud({
     progressBarStyle: any;
 }) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [modalMounted, setModalMounted] = useState(false);
+    const [triggerRect, setTriggerRect] = useState<TriggerRect | null>(null);
     const insets = useSafeAreaInsets();
+    const {width: windowWidth, height: windowHeight} = useWindowDimensions();
+
+    const hudRef = useRef<ComponentRef<typeof View>>(null);
+    const triggerRef = useRef<ComponentRef<typeof View>>(null);
+
+    const menuProgress = useSharedValue(0);
+    const sheetDragY = useSharedValue(0);
+    const mobileSheetHeight = useSharedValue(440);
+    const desktopBodyHeight = useSharedValue(368);
 
     const orderedSections = useMemo(
         () => Object.values(SECOES).sort((a, b) => Number(a.sectionId) - Number(b.sectionId)),
@@ -51,33 +83,256 @@ export function TopHud({
     const nextSection = nextSectionId ? SECOES[nextSectionId] : null;
     const canNavigateSections = Boolean(onSelectSection);
 
+    const finishClose = useCallback((afterClose?: () => void) => {
+        setModalMounted(false);
+        sheetDragY.set(0);
+        afterClose?.();
+    }, [sheetDragY]);
+
+    const closeMenu = useCallback((afterClose?: () => void) => {
+        if (!modalMounted || !menuOpen) return;
+        setMenuOpen(false);
+
+        menuProgress.set(
+            withTiming(
+                0,
+                {
+                    duration: isDesktop ? 250 : 220,
+                    easing: isDesktop ? EASE_CLOSE_DESKTOP : EASE_IN_OUT_SMOOTH,
+                },
+                (finished) => {
+                    if (finished) {
+                        scheduleOnRN(finishClose, afterClose);
+                    }
+                }
+            )
+        );
+    }, [modalMounted, menuOpen, isDesktop, menuProgress, finishClose]);
+
+    const startOpenAnimation = useCallback(() => {
+        sheetDragY.set(0);
+        menuProgress.set(0);
+        setModalMounted(true);
+        setMenuOpen(true);
+
+        requestAnimationFrame(() => {
+            menuProgress.set(
+                withTiming(1, {
+                    duration: isDesktop ? 320 : 320,
+                    easing: EASE_OUT_FLUID,
+                })
+            );
+        });
+    }, [isDesktop, menuProgress, sheetDragY]);
+
+    const openMenu = useCallback(() => {
+        if (!canNavigateSections || modalMounted) return;
+
+        if (isDesktop && triggerRef.current) {
+            triggerRef.current.measureInWindow((tx, ty, tw, th) => {
+                const applyAndOpen = (hudBottom: number) => {
+                    if (tw > 0 && th > 0) {
+                        setTriggerRect({
+                            x: tx,
+                            y: ty,
+                            width: tw,
+                            height: th,
+                            hudBottom,
+                        });
+                    } else {
+                        setTriggerRect(null);
+                    }
+                    startOpenAnimation();
+                };
+
+                if (hudRef.current) {
+                    hudRef.current.measureInWindow((_hx, hy, _hw, hh) => {
+                        applyAndOpen(hh > 0 ? hy + hh : ty + th + 12);
+                    });
+                } else {
+                    applyAndOpen(ty + th + 12);
+                }
+            });
+            return;
+        }
+
+        setTriggerRect(null);
+        startOpenAnimation();
+    }, [canNavigateSections, modalMounted, isDesktop, startOpenAnimation]);
+
+    const toggleMenu = useCallback(() => {
+        if (menuOpen) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
+    }, [menuOpen, closeMenu, openMenu]);
+
     useEffect(() => {
         if (Platform.OS !== "web" || !menuOpen) return;
 
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
-                setMenuOpen(false);
+                closeMenu();
             }
         };
 
         window.addEventListener("keydown", handleEscape);
         return () => window.removeEventListener("keydown", handleEscape);
-    }, [menuOpen]);
+    }, [menuOpen, closeMenu]);
 
-    const handleJumpToSection = (targetId: SectionData["sectionId"]) => {
-        setMenuOpen(false);
-        if (targetId !== section.sectionId) {
-            onSelectSection?.(targetId);
-        }
+    const handleJumpToSection = useCallback(
+        (targetId: SectionData["sectionId"]) => {
+            if (targetId !== section.sectionId) {
+                closeMenu(() => onSelectSection?.(targetId));
+            } else {
+                closeMenu();
+            }
+        },
+        [section.sectionId, closeMenu, onSelectSection]
+    );
+
+    const sheetPanResponder = useMemo(
+        () =>
+            PanResponder.create({
+                onMoveShouldSetPanResponder: (_evt, gesture) =>
+                    !isDesktop && gesture.dy > 6 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+                onPanResponderMove: (_evt, gesture) => {
+                    if (gesture.dy >= 0) {
+                        sheetDragY.set(gesture.dy);
+                    } else {
+                        sheetDragY.set(gesture.dy * 0.14);
+                    }
+                },
+                onPanResponderRelease: (_evt, gesture) => {
+                    if (gesture.dy > 70 || gesture.vy > 0.5) {
+                        closeMenu();
+                        return;
+                    }
+                    sheetDragY.set(withSpring(0, {damping: 22, stiffness: 260}));
+                },
+                onPanResponderTerminate: () => {
+                    sheetDragY.set(withSpring(0, {damping: 22, stiffness: 260}));
+                },
+            }),
+        [isDesktop, sheetDragY, closeMenu]
+    );
+
+    const desktopTargetWidth = Math.min(460, Math.max(320, windowWidth - Spacing.md * 2));
+    const resolvedTrigger: TriggerRect = triggerRect ?? {
+        x: Math.max(Spacing.md, (windowWidth - 280) / 2),
+        y: 10,
+        width: 280,
+        height: 34,
+        hudBottom: 57,
     };
+    const triggerCenterX = resolvedTrigger.x + resolvedTrigger.width / 2;
+    const desktopTargetLeft = Math.max(
+        Spacing.md,
+        Math.min(triggerCenterX - desktopTargetWidth / 2, windowWidth - desktopTargetWidth - Spacing.md)
+    );
+    const desktopMaxBodyHeight = Math.max(
+        220,
+        windowHeight - resolvedTrigger.y - resolvedTrigger.height - 28
+    );
 
-    const sectionPickerItems = orderedSections.map((item) => {
+    const triggerChevronStyle = useAnimatedStyle(() => ({
+        transform: [{rotate: `${interpolate(menuProgress.value, [0, 1], [0, 180])}deg`}],
+    }));
+
+    const chevronActiveOpacityStyle = useAnimatedStyle(() => ({
+        opacity: interpolate(menuProgress.value, [0, 0.35], [0, 1], Extrapolation.CLAMP),
+    }));
+
+    const chevronIdleOpacityStyle = useAnimatedStyle(() => ({
+        opacity: interpolate(menuProgress.value, [0, 0.35], [1, 0], Extrapolation.CLAMP),
+    }));
+
+    const desktopBackdropStyle = useAnimatedStyle(() => ({
+        opacity: menuProgress.value,
+    }));
+
+    const desktopMorphShadowStyle = useAnimatedStyle(() => {
+        const p = menuProgress.value;
+        const startW = resolvedTrigger.width;
+        const startH = resolvedTrigger.height;
+        const endH = startH + 1 + Math.min(desktopBodyHeight.value, desktopMaxBodyHeight);
+
+        return {
+            left: interpolate(p, [0, 0.88], [resolvedTrigger.x, desktopTargetLeft], Extrapolation.CLAMP),
+            width: interpolate(p, [0, 0.88], [startW, desktopTargetWidth], Extrapolation.CLAMP),
+            height: interpolate(p, [0, 1], [startH, endH]),
+            borderRadius: interpolate(p, [0, 1], [Radii.sm, Radii.lg]),
+            opacity: interpolate(p, [0, 0.35], [0, 1], Extrapolation.CLAMP),
+        };
+    });
+
+    const desktopMorphShellStyle = useAnimatedStyle(() => {
+        const p = menuProgress.value;
+        const startW = resolvedTrigger.width;
+        const startH = resolvedTrigger.height;
+        const endH = startH + 1 + Math.min(desktopBodyHeight.value, desktopMaxBodyHeight);
+
+        return {
+            left: interpolate(p, [0, 0.88], [resolvedTrigger.x, desktopTargetLeft], Extrapolation.CLAMP),
+            width: interpolate(p, [0, 0.88], [startW, desktopTargetWidth], Extrapolation.CLAMP),
+            height: interpolate(p, [0, 1], [startH, endH]),
+            borderRadius: interpolate(p, [0, 1], [Radii.sm, Radii.lg]),
+            borderColor: interpolateColor(
+                p,
+                [0, 0.22, 0.5, 1],
+                [
+                    "rgba(217, 119, 36, 0)",
+                    "rgba(217, 119, 36, 0.6)",
+                    Colors.accentPrimary,
+                    Colors.accentPrimary,
+                ]
+            ),
+            backgroundColor: interpolateColor(
+                p,
+                [0, 0.22, 1],
+                [Colors.bgPrimary, Colors.bgSurface, Colors.bgSurface]
+            ),
+        };
+    });
+
+    const desktopDividerStyle = useAnimatedStyle(() => ({
+        opacity: interpolate(menuProgress.value, [0.24, 0.6], [0, 1], Extrapolation.CLAMP),
+    }));
+
+    const desktopBodyFadeStyle = useAnimatedStyle(() => ({
+        opacity: interpolate(menuProgress.value, [0.3, 0.76], [0, 1], Extrapolation.CLAMP),
+        transform: [
+            {translateY: interpolate(menuProgress.value, [0.25, 1], [-10, 0], Extrapolation.CLAMP)},
+        ],
+    }));
+
+    const mobileBackdropStyle = useAnimatedStyle(() => {
+        const dragFade = interpolate(
+            Math.max(0, sheetDragY.value),
+            [0, 260],
+            [1, 0.2],
+            Extrapolation.CLAMP
+        );
+        return {
+            opacity: menuProgress.value * dragFade,
+        };
+    });
+
+    const mobileSheetStyle = useAnimatedStyle(() => {
+        const closedOffset = Math.max(mobileSheetHeight.value + 40, 320);
+        const baseY = (1 - menuProgress.value) * closedOffset;
+        return {
+            transform: [{translateY: baseY + sheetDragY.value}],
+        };
+    });
+
+    const renderSectionItem = (item: SectionData, idx: number, animatedDesktop: boolean) => {
         const isCurrent = item.sectionId === section.sectionId;
         const paddedNumber = item.sectionId.padStart(2, "0");
 
-        return (
+        const content = (
             <Pressable
-                key={item.sectionId}
                 onPress={() => handleJumpToSection(item.sectionId)}
                 accessibilityRole="button"
                 accessibilityState={{selected: isCurrent}}
@@ -117,10 +372,20 @@ export function TopHud({
                 )}
             </Pressable>
         );
-    });
+
+        if (animatedDesktop) {
+            return (
+                <StaggeredMenuItem key={item.sectionId} index={idx} progress={menuProgress}>
+                    {content}
+                </StaggeredMenuItem>
+            );
+        }
+
+        return <View key={item.sectionId}>{content}</View>;
+    };
 
     return (
-        <View style={styles.topHud}>
+        <View ref={hudRef} collapsable={false} style={styles.topHud}>
             <View style={[styles.topHudBar, !isDesktop && styles.topHudBarMobile]}>
                 {/* Esquerda: Voltar para Home */}
                 <Pressable
@@ -139,67 +404,80 @@ export function TopHud({
                     {isDesktop && <Text style={styles.hudButtonText}>Início</Text>}
                 </Pressable>
 
-                {/* Centro: Seletor de seção (abre menu de salto direto) */}
                 <View style={[styles.hudCenterContainer, !isDesktop && styles.hudCenterContainerMobile]}>
-                    <Pressable
-                        onPress={() => canNavigateSections && setMenuOpen((prev) => !prev)}
-                        disabled={!canNavigateSections}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                            canNavigateSections
-                                ? `Seção atual: ${section.code} - ${section.title}. Toque para escolher outra seção.`
-                                : `${section.code}: ${section.title}`
-                        }
-                        accessibilityState={{expanded: menuOpen}}
-                        style={({hovered, pressed}: any) => [
-                            styles.hudSectionTrigger,
-                            !isDesktop && styles.hudSectionTriggerMobile,
-                            hovered && canNavigateSections && styles.hudSectionTriggerHover,
-                            menuOpen && styles.hudSectionTriggerOpen,
-                            pressed && {opacity: 0.8},
+                    <View
+                        ref={triggerRef}
+                        collapsable={false}
+                        style={[
+                            styles.triggerMeasureWrap,
+                            !isDesktop && styles.triggerMeasureWrapMobile,
+                            isDesktop && modalMounted && styles.triggerHiddenWhileMorphing,
                         ]}
                     >
-                        {isDesktop ? (
-                            <>
-                                <Text style={styles.hudCodeText}>{section.code}:</Text>
-                                <Text
-                                    style={styles.hudSectionTitle}
-                                    numberOfLines={1}
-                                    ellipsizeMode="tail"
-                                >
-                                    {section.title}
-                                </Text>
-                                {canNavigateSections &&
-                                    (menuOpen ? (
-                                        <ChevronUp size={15} color={Colors.accentPrimary}/>
-                                    ) : (
-                                        <ChevronDown size={15} color={Colors.textSecondary}/>
-                                    ))}
-                            </>
-                        ) : (
-                            <>
-                                <View style={styles.hudMobileCodeRow}>
-                                    <Text style={styles.hudCodeText}>{section.code}</Text>
-                                    {canNavigateSections &&
-                                        (menuOpen ? (
-                                            <ChevronUp size={13} color={Colors.accentPrimary}/>
-                                        ) : (
-                                            <ChevronDown size={13} color={Colors.accentPrimary}/>
-                                        ))}
-                                </View>
-                                <Text
-                                    style={[styles.hudSectionTitle, styles.hudSectionTitleMobile]}
-                                    numberOfLines={1}
-                                    ellipsizeMode="tail"
-                                >
-                                    {section.title}
-                                </Text>
-                            </>
-                        )}
-                    </Pressable>
+                        <Pressable
+                            onPress={toggleMenu}
+                            disabled={!canNavigateSections}
+                            accessibilityRole="button"
+                            accessibilityLabel={
+                                canNavigateSections
+                                    ? `Seção atual: ${section.code} - ${section.title}. Toque para escolher outra seção.`
+                                    : `${section.code}: ${section.title}`
+                            }
+                            accessibilityState={{expanded: menuOpen}}
+                            style={({hovered, pressed}: any) => [
+                                styles.hudSectionTrigger,
+                                !isDesktop && styles.hudSectionTriggerMobile,
+                                hovered && canNavigateSections && styles.hudSectionTriggerHover,
+                                menuOpen && styles.hudSectionTriggerOpen,
+                                pressed && {opacity: 0.8},
+                            ]}
+                        >
+                            {isDesktop ? (
+                                <>
+                                    <Text style={styles.hudCodeText} numberOfLines={1}>
+                                        {section.code}:
+                                    </Text>
+                                    <Text
+                                        style={styles.hudSectionTitle}
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                    >
+                                        {section.title}
+                                    </Text>
+                                    {canNavigateSections && (
+                                        <Animated.View style={[styles.desktopChevronStack, triggerChevronStyle]}>
+                                            <Animated.View style={[StyleSheet.absoluteFill, chevronIdleOpacityStyle]}>
+                                                <ChevronDown size={15} color={Colors.textSecondary}/>
+                                            </Animated.View>
+                                            <Animated.View style={chevronActiveOpacityStyle}>
+                                                <ChevronDown size={15} color={Colors.accentPrimary}/>
+                                            </Animated.View>
+                                        </Animated.View>
+                                    )}
+                                </>
+                            ) : (
+                                <>
+                                    <View style={styles.hudMobileCodeRow}>
+                                        <Text style={styles.hudCodeText}>{section.code}</Text>
+                                        {canNavigateSections && (
+                                            <Animated.View style={triggerChevronStyle}>
+                                                <ChevronDown size={13} color={Colors.accentPrimary}/>
+                                            </Animated.View>
+                                        )}
+                                    </View>
+                                    <Text
+                                        style={[styles.hudSectionTitle, styles.hudSectionTitleMobile]}
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                    >
+                                        {section.title}
+                                    </Text>
+                                </>
+                            )}
+                        </Pressable>
+                    </View>
                 </View>
 
-                {/* Direita: Atalhos de seção anterior e próxima */}
                 {canNavigateSections && (
                     <View style={styles.hudNavControls}>
                         <Pressable
@@ -285,72 +563,231 @@ export function TopHud({
                 accessible
                 accessibilityRole="progressbar"
                 accessibilityLabel="Progresso na seção"
-                accessibilityValue={{min: 1, max: totalPages, now: pageNumber, text: `Trecho ${pageNumber} de ${totalPages}`}}
+                accessibilityValue={{
+                    min: 1,
+                    max: totalPages,
+                    now: pageNumber,
+                    text: `Trecho ${pageNumber} de ${totalPages}`
+                }}
                 style={styles.progressTrack}
             >
                 <Animated.View style={[styles.progressFill, progressBarStyle]}/>
             </View>
 
-            {/* Menu de salto direto entre seções (Dropdown no Desktop / Bottom Sheet no Mobile) */}
             <Modal
-                visible={menuOpen}
+                visible={modalMounted}
                 transparent
-                animationType="fade"
-                onRequestClose={() => setMenuOpen(false)}
+                animationType="none"
+                statusBarTranslucent
+                onRequestClose={() => closeMenu()}
             >
-                <Pressable
-                    style={[
-                        styles.menuBackdrop,
-                        isDesktop ? styles.menuBackdropDesktop : styles.menuBackdropMobile,
-                    ]}
-                    onPress={() => setMenuOpen(false)}
-                >
-                    <Pressable
-                        onPress={(e) => e.stopPropagation()}
-                        style={[
-                            styles.menuPanel,
-                            isDesktop
-                                ? styles.menuPanelDesktop
-                                : [
-                                    styles.menuPanelMobile,
-                                    {paddingBottom: Math.max(insets.bottom, Spacing.md) + Spacing.sm},
-                                ],
-                        ]}
-                    >
-                        {!isDesktop && <View style={styles.sheetDragHandle}/>}
+                {isDesktop ? (
+                    <View style={styles.modalRoot} pointerEvents="box-none">
+                        <Pressable
+                            style={StyleSheet.absoluteFill}
+                            accessibilityRole="button"
+                            accessibilityLabel="Fechar seletor de seções"
+                            onPress={() => closeMenu()}
+                        >
+                            <Animated.View
+                                pointerEvents="none"
+                                style={[
+                                    styles.desktopDimmedStage,
+                                    {top: resolvedTrigger.hudBottom},
+                                    desktopBackdropStyle,
+                                ]}
+                            />
+                        </Pressable>
 
-                        <View style={styles.menuHeader}>
-                            <View style={styles.menuHeaderTitleRow}>
-                                <Compass size={14} color={Colors.accentPrimary}/>
-                                <Text style={styles.menuHeaderTitle}>IR PARA SEÇÃO</Text>
-                            </View>
+                        <Animated.View
+                            pointerEvents="none"
+                            style={[
+                                styles.desktopMorphShadow,
+                                {top: resolvedTrigger.y},
+                                desktopMorphShadowStyle,
+                            ]}
+                        />
+
+                        <Animated.View
+                            accessibilityViewIsModal
+                            style={[
+                                styles.desktopMorphShell,
+                                {top: resolvedTrigger.y},
+                                desktopMorphShellStyle,
+                            ]}
+                        >
                             <Pressable
-                                onPress={() => setMenuOpen(false)}
+                                onPress={() => closeMenu()}
                                 accessibilityRole="button"
-                                accessibilityLabel="Fechar seletor de seções"
-                                hitSlop={10}
-                                style={({hovered, pressed}: any) => [
-                                    styles.menuCloseBtn,
-                                    hovered && styles.menuCloseBtnHover,
-                                    pressed && {opacity: 0.75},
+                                accessibilityLabel={`Fechar seletor de seções. Seção atual: ${section.code} - ${section.title}`}
+                                style={({hovered}: any) => [
+                                    styles.desktopMorphTriggerCap,
+                                    hovered && menuOpen && styles.desktopMorphTriggerCapHover,
                                 ]}
                             >
-                                <X size={16} color={Colors.textSecondary}/>
+                                <Text style={styles.hudCodeText} numberOfLines={1}>
+                                    {section.code}:
+                                </Text>
+                                <Text
+                                    style={styles.hudSectionTitle}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                >
+                                    {section.title}
+                                </Text>
+                                <Animated.View style={[styles.desktopChevronStack, triggerChevronStyle]}>
+                                    <Animated.View style={[StyleSheet.absoluteFill, chevronIdleOpacityStyle]}>
+                                        <ChevronDown size={15} color={Colors.textSecondary}/>
+                                    </Animated.View>
+                                    <Animated.View style={chevronActiveOpacityStyle}>
+                                        <ChevronDown size={15} color={Colors.accentPrimary}/>
+                                    </Animated.View>
+                                </Animated.View>
                             </Pressable>
-                        </View>
 
-                        <ScrollView
-                            style={styles.menuScroll}
-                            contentContainerStyle={styles.menuListContent}
-                            showsVerticalScrollIndicator={false}
+                            <Animated.View
+                                style={[
+                                    styles.desktopMorphDivider,
+                                    {top: Math.max(0, resolvedTrigger.height - 2)},
+                                    desktopDividerStyle,
+                                ]}
+                            />
+
+                            <View
+                                style={[
+                                    styles.desktopMorphBodyAnchor,
+                                    {top: Math.max(0, resolvedTrigger.height - 1)},
+                                ]}
+                            >
+                                <Animated.View
+                                    style={[
+                                        styles.desktopMorphBodyWrap,
+                                        {
+                                            width: desktopTargetWidth - 2,
+                                            maxHeight: desktopMaxBodyHeight,
+                                        },
+                                        desktopBodyFadeStyle,
+                                    ]}
+                                >
+                                    <ScrollView
+                                        style={styles.menuScroll}
+                                        contentContainerStyle={styles.desktopMorphBodyContent}
+                                        showsVerticalScrollIndicator={false}
+                                        onContentSizeChange={(_w, h) => {
+                                            const measured = Math.ceil(h);
+                                            if (measured > 40) {
+                                                desktopBodyHeight.set(measured);
+                                            }
+                                        }}
+                                    >
+                                        <View style={styles.desktopSubheaderRow}>
+                                            <View style={styles.menuHeaderTitleRow}>
+                                                <Compass size={13} color={Colors.accentPrimary}/>
+                                                <Text style={styles.menuHeaderTitle}>IR PARA SEÇÃO</Text>
+                                            </View>
+                                            <Text style={styles.desktopEscHint}>ESC</Text>
+                                        </View>
+
+                                        <View style={styles.menuListContent}>
+                                            {orderedSections.map((item, idx) =>
+                                                renderSectionItem(item, idx, true)
+                                            )}
+                                        </View>
+                                    </ScrollView>
+                                </Animated.View>
+                            </View>
+                        </Animated.View>
+                    </View>
+                ) : (
+                    <View style={styles.mobileModalRoot}>
+                        <Pressable
+                            style={StyleSheet.absoluteFill}
+                            accessibilityRole="button"
+                            accessibilityLabel="Fechar seletor de seções"
+                            onPress={() => closeMenu()}
                         >
-                            {sectionPickerItems}
-                        </ScrollView>
-                    </Pressable>
-                </Pressable>
+                            <Animated.View style={[styles.mobileBackdropFill, mobileBackdropStyle]}/>
+                        </Pressable>
+
+                        <Animated.View
+                            accessibilityViewIsModal
+                            onLayout={(e) => {
+                                const h = e.nativeEvent.layout.height;
+                                if (h > 80) {
+                                    mobileSheetHeight.set(h);
+                                }
+                            }}
+                            style={[
+                                styles.menuPanel,
+                                styles.menuPanelMobile,
+                                {paddingBottom: Math.max(insets.bottom, Spacing.md) + Spacing.sm},
+                                mobileSheetStyle,
+                            ]}
+                        >
+                            <View style={styles.sheetDragArea} {...sheetPanResponder.panHandlers}>
+                                <View style={styles.sheetDragHandle}/>
+
+                                <View style={styles.menuHeader}>
+                                    <View style={styles.menuHeaderTitleRow}>
+                                        <Compass size={14} color={Colors.accentPrimary}/>
+                                        <Text style={styles.menuHeaderTitle}>IR PARA SEÇÃO</Text>
+                                    </View>
+                                    <Pressable
+                                        onPress={() => closeMenu()}
+                                        accessibilityRole="button"
+                                        accessibilityLabel="Fechar seletor de seções"
+                                        hitSlop={10}
+                                        style={({hovered, pressed}: any) => [
+                                            styles.menuCloseBtn,
+                                            hovered && styles.menuCloseBtnHover,
+                                            pressed && {opacity: 0.75},
+                                        ]}
+                                    >
+                                        <X size={16} color={Colors.textSecondary}/>
+                                    </Pressable>
+                                </View>
+                            </View>
+
+                            <ScrollView
+                                style={styles.menuScroll}
+                                contentContainerStyle={styles.menuListContent}
+                                showsVerticalScrollIndicator={false}
+                            >
+                                {orderedSections.map((item, idx) =>
+                                    renderSectionItem(item, idx, false)
+                                )}
+                            </ScrollView>
+                        </Animated.View>
+                    </View>
+                )}
             </Modal>
         </View>
     );
+}
+
+function StaggeredMenuItem({
+                               index,
+                               progress,
+                               children,
+                           }: {
+    index: number;
+    progress: SharedValue<number>;
+    children: React.ReactNode;
+}) {
+    const itemStyle = useAnimatedStyle(() => {
+        const start = 0.28 + index * 0.06;
+        const end = Math.min(start + 0.36, 1);
+        return {
+            opacity: interpolate(progress.value, [start, end], [0, 1], Extrapolation.CLAMP),
+            transform: [
+                {
+                    translateY: interpolate(progress.value, [start, end], [8, 0], Extrapolation.CLAMP),
+                },
+            ],
+        };
+    });
+
+    return <Animated.View style={itemStyle}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
@@ -415,6 +852,16 @@ const styles = StyleSheet.create({
     hudCenterContainerMobile: {
         alignItems: "stretch",
     },
+    triggerMeasureWrap: {
+        maxWidth: "100%",
+        alignSelf: "center",
+    },
+    triggerMeasureWrapMobile: {
+        alignSelf: "stretch",
+    },
+    triggerHiddenWhileMorphing: {
+        opacity: 0,
+    },
     hudSectionTrigger: {
         flexDirection: "row",
         alignItems: "center",
@@ -452,11 +899,14 @@ const styles = StyleSheet.create({
     hudCodeText: {
         ...Typography.badge,
         color: Colors.accentPrimary,
+        flexShrink: 0,
+        ...Platform.select({web: {whiteSpace: "nowrap" as any}}),
     },
     hudSectionTitle: {
         ...Typography.bodySmall,
         color: Colors.textPrimary,
         flexShrink: 1,
+        ...Platform.select({web: {whiteSpace: "nowrap" as any}}),
     },
     hudSectionTitleMobile: {
         color: Colors.textPrimary,
@@ -478,19 +928,101 @@ const styles = StyleSheet.create({
         height: "100%",
         backgroundColor: Colors.accentPrimary,
     },
-    menuBackdrop: {
+    modalRoot: {
         flex: 1,
     },
-    menuBackdropDesktop: {
-        backgroundColor: "rgba(12, 10, 9, 0.45)",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        paddingTop: 62,
-        paddingHorizontal: Spacing.md,
+    desktopDimmedStage: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: "rgba(12, 10, 9, 0.48)",
+        ...Platform.select({
+            web: {backdropFilter: "blur(3px)" as any},
+        }),
     },
-    menuBackdropMobile: {
-        backgroundColor: Colors.bgOverlay,
+    desktopMorphShadow: {
+        position: "absolute",
+        backgroundColor: Colors.bgSurface,
+        ...Shadows.modal,
+        ...Platform.select({
+            web: {boxShadow: "0 18px 48px rgba(0, 0, 0, 0.65)" as any},
+        }),
+    },
+    desktopMorphShell: {
+        position: "absolute",
+        borderWidth: 1,
+        overflow: "hidden",
+    },
+    desktopMorphTriggerCap: {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: Spacing.xs + 2,
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        backgroundColor: "transparent",
+        ...Platform.select({web: {cursor: "pointer" as any}}),
+    },
+    desktopMorphTriggerCapHover: {
+        backgroundColor: Colors.bgElevated,
+    },
+    desktopChevronStack: {
+        width: 15,
+        height: 15,
+        flexShrink: 0,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    desktopMorphDivider: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        height: 1,
+        backgroundColor: Colors.borderSubtle,
+    },
+    desktopMorphBodyAnchor: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        alignItems: "center",
+    },
+    desktopMorphBodyWrap: {
+        alignSelf: "center",
+    },
+    desktopMorphBodyContent: {
+        paddingHorizontal: Spacing.md,
+        paddingTop: Spacing.sm + 2,
+        paddingBottom: Spacing.md,
+    },
+    desktopSubheaderRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: Spacing.sm,
+    },
+    desktopEscHint: {
+        ...Typography.badge,
+        fontSize: 9,
+        color: Colors.textMuted,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: Radii.sm - 2,
+        borderWidth: 1,
+        borderColor: Colors.borderSubtle,
+        backgroundColor: Colors.bgPrimary,
+    },
+    mobileModalRoot: {
+        flex: 1,
         justifyContent: "flex-end",
+    },
+    mobileBackdropFill: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: Colors.bgOverlay,
     },
     menuPanel: {
         backgroundColor: Colors.bgSurface,
@@ -498,16 +1030,9 @@ const styles = StyleSheet.create({
         borderColor: Colors.borderStrong,
         ...Shadows.modal,
     },
-    menuPanelDesktop: {
-        width: "100%",
-        maxWidth: 460,
-        maxHeight: "75%",
-        borderRadius: Radii.lg,
-        padding: Spacing.md,
-    },
     menuPanelMobile: {
         width: "100%",
-        maxHeight: "80%",
+        maxHeight: "82%",
         borderTopLeftRadius: Radii.xl,
         borderTopRightRadius: Radii.xl,
         borderBottomWidth: 0,
@@ -515,6 +1040,12 @@ const styles = StyleSheet.create({
         borderRightWidth: 0,
         paddingTop: Spacing.sm,
         paddingHorizontal: Spacing.md,
+    },
+    sheetDragArea: {
+        width: "100%",
+        ...Platform.select({
+            web: {touchAction: "none" as any, userSelect: "none" as any},
+        }),
     },
     sheetDragHandle: {
         width: 38,
