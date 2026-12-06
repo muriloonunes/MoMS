@@ -46,21 +46,20 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'teoria-grupos',
         term: 'Teoria dos Grupos',
         category: 'conceito',
-        extraInfo: 'Álgebra Abstrata',
         summary: 'Ramo da matemática que estuda estruturas algébricas chamadas grupos, fundamentais para analisar simetrias e permutações — como as trocas de letras realizadas pelos rotores da Máquina Enigma.',
     },
     'bomba-criptologica': {
         id: 'bomba-criptologica',
         term: 'Bomba Criptológica',
         category: 'tecnica',
-        extraInfo: 'Bomba (Polônia, 1938)',
+        extraInfo: 'Polônia, 1938',
         summary: 'Máquina eletromecânica projetada por Marian Rejewski no Biuro Szyfrów polonês. Acoplava seis conjuntos equivalentes à Enigma para encontrar automaticamente a configuração diária dos rotores em cerca de duas horas.',
     },
     'bombe': {
         id: 'bombe',
         term: 'Bombe',
         category: 'tecnica',
-        extraInfo: 'Bletchley Park (Reino Unido, 1940)',
+        extraInfo: 'Reino Unido, 1940',
         summary: 'Dispositivo eletromecânico desenvolvido por Alan Turing e Gordon Welchman. Inspirada na Bomba polonesa, usava trechos de texto previsíveis (cribs) e dedução lógica elétrica para descartar configurações contraditórias da Enigma.',
     },
     'radiogoniometria': {
@@ -74,28 +73,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'valvulas-eletronicas',
         term: 'Válvulas Eletrônicas',
         category: 'tecnica',
-        extraInfo: 'Eletrônica a Vácuo',
         summary: 'Componentes parecidos com lâmpadas de vidro que controlam o fluxo de corrente elétrica no vácuo sem precisar de peças móveis. Permitiram ao Colossus processar sinais milhares de vezes mais rápido que as máquinas mecânicas.',
     },
     'reles-mecanicos': {
         id: 'reles-mecanicos',
         term: 'Relés Mecânicos',
         category: 'tecnica',
-        extraInfo: 'Comutação Eletromecânica',
         summary: 'Interruptores físicos acionados por eletroímãs para abrir ou fechar circuitos. Como dependiam do movimento mecânico de peças metálicas, seu tempo de resposta limitava a velocidade dos primeiros equipamentos de cálculo.',
     },
     'codigo-binario': {
         id: 'codigo-binario',
         term: 'Código Binário',
         category: 'conceito',
-        extraInfo: 'Representação Digital',
         summary: 'Sistema que representa letras e informações usando apenas dois estados (como 0 e 1, ou a presença e ausência de furos em uma fita de papel e pulsos elétricos). Na época da Segunda Guerra, os teleimpressores usavam o código Baudot de 5 bits.',
     },
     'maquina-lorenz': {
         id: 'maquina-lorenz',
         term: 'Máquina Lorenz',
         category: 'tecnica',
-        extraInfo: 'Lorenz SZ 40 / SZ 42',
         summary: 'Equipamento alemão de criptografia acoplado a teleimpressores para comunicações de alto escalão entre Berlim e generais em campo. Possuía 12 rotores que combinavam o texto original com uma sequência pseudoaleatória de bits.',
     },
     'claude-shannon': {
@@ -137,7 +132,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'albert-engels',
         term: 'Albert Engels',
         category: 'pessoa',
-        extraInfo: 'Codinome "Alfredo" • Operação Bolívar',
+        extraInfo: 'Operação Bolívar',
         summary: 'Empresário alemão radicado no Brasil que chefiou a principal célula de espionagem nazista no Rio de Janeiro (grupo CEL). Operava transmissores clandestinos enviando informações estratégicas sobre o Atlântico Sul diretamente para a Alemanha.',
     },
     'john-von-neumann': {
@@ -165,7 +160,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'processamento-lote',
         term: 'Processamento em Lote',
         category: 'tecnica',
-        extraInfo: 'Batch Processing',
         summary: 'Modo de operação em que os programas eram agrupados e executados em fila pelo computador, um de cada vez, sem interação direta do usuário com a máquina durante a execução.',
     },
     'cartao-perfurado': {
@@ -193,21 +187,18 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'ctss',
         term: 'Compatible Time-Sharing System (CTSS)',
         category: 'tecnica',
-        extraInfo: 'MIT Computation Center (1961)',
         summary: 'Primeiro sistema operacional de tempo compartilhado da história. Introduziu pastas privadas para cada usuário, cotas de uso, as primeiras ferramentas de mensagens entre terminais e a autenticação por senha.',
     },
     'texto-puro': {
         id: 'texto-puro',
         term: 'Texto Puro',
         category: 'conceito',
-        extraInfo: 'Plaintext',
         summary: 'Informação ou senha armazenada e transmitida em seu formato original legível, sem nenhum embaralhamento ou criptografia. Qualquer pessoa que acesse o arquivo consegue ler seu conteúdo imediatamente.',
     },
     'jogo-darwin': {
         id: 'jogo-darwin',
         term: 'Darwin',
         category: 'tecnica',
-        extraInfo: 'Bell Labs (1961)',
         summary: 'Jogo experimental criado para o mainframe IBM 7090 por Victor Vyssotsky, Robert Morris Sr. e Douglas McIlroy. Nele, programas escritos pelos jogadores disputavam a memória do computador tentando sondar, copiar a si mesmos e destruir os códigos rivais.',
     },
     'nsa': {
@@ -221,7 +212,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'crypto-ag',
         term: 'Crypto AG',
         category: 'organizacao',
-        extraInfo: 'Suíça • Operação Rubicon',
         summary: 'Empresa suíça líder mundial no fornecimento de máquinas de criptografia para mais de 120 países. Em 1970, foi comprada secretamente pela CIA e pelo serviço secreto alemão (BND), que adulteravam seus equipamentos para espionar governos estrangeiros.',
     },
     'serpro': {
@@ -263,7 +253,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'criptografia-simetrica',
         term: 'Criptografia Simétrica',
         category: 'tecnica',
-        extraInfo: 'Chave Única',
         summary: 'Método criptográfico em que a mesma chave secreta é usada tanto para cifrar quanto para decifrar a mensagem. É muito rápida, mas exige um canal previamente seguro para combinar a chave entre remetente e destinatário.',
     },
     'criptografia-assimetrica': {
@@ -277,7 +266,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'rsa',
         term: 'Algoritmo RSA',
         category: 'tecnica',
-        extraInfo: 'Rivest, Shamir e Adleman (1977)',
         summary: 'Um dos primeiros e mais influentes algoritmos práticos de criptografia de chave pública. Sua segurança baseia-se na enorme dificuldade computacional de fatorar o produto de dois números primos gigantescos.',
     },
     'leonard-adleman': {
@@ -305,7 +293,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'disquete',
         term: 'Disquete',
         category: 'tecnica',
-        extraInfo: 'Floppy Disk (5¼" e 3½")',
+        extraInfo: '5¼" e 3½"',
         summary: 'Mídia portátil de armazenamento magnético amplamente usada entre os anos 1970 e 1990, com capacidade típica entre 360 KB e 1,44 MB. Antes da internet popular, era o principal meio de troca de softwares — e de propagação de vírus.',
     },
     'setor-boot': {
@@ -382,14 +370,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'des',
         term: 'DES (Data Encryption Standard)',
         category: 'tecnica',
-        extraInfo: 'Padrão Simétrico (1977)',
         summary: 'Algoritmo de criptografia simétrica adotado oficialmente pelo governo dos EUA nos anos 1970. Por utilizar chaves de apenas 56 bits, tornou-se vulnerável a ataques de força bruta com o avanço dos computadores na década de 1990.',
     },
     'aes': {
         id: 'aes',
         term: 'AES (Advanced Encryption Standard)',
         category: 'tecnica',
-        extraInfo: 'Padrão Mundial de Criptografia (2001)',
         summary: 'Sucessor oficial do DES, baseado no algoritmo belga Rijndael. Utiliza chaves de 128, 192 ou 256 bits e é considerado o padrão global de criptografia simétrica até hoje, protegendo conexões Wi-Fi, bancos e mensageiros.',
     },
     'ssl-tls': {
@@ -417,7 +403,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'engenharia-social',
         term: 'Engenharia Social',
         category: 'tecnica',
-        extraInfo: 'Manipulação Psicológica',
         summary: 'Conjunto de técnicas que exploram a confiança, a urgência ou o medo das pessoas para convencê-las a revelar senhas, transferir dinheiro ou abrir arquivos maliciosos, contornando proteções tecnológicas.',
     },
     'bios': {
@@ -543,7 +528,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'mfa',
         term: 'Autenticação Multifator (MFA)',
         category: 'tecnica',
-        extraInfo: 'Multi-Factor Authentication',
         summary: 'Método de verificação que exige duas ou mais provas independentes de identidade — combinando algo que você sabe (senha), algo que você tem (token ou celular) ou algo que você é (impressão digital ou reconhecimento facial).',
     },
     'edward-snowden': {
@@ -557,7 +541,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'marco-civil',
         term: 'Marco Civil da Internet',
         category: 'conceito',
-        extraInfo: 'Lei nº 12.965/2014 • Brasil',
+        extraInfo: 'Lei nº 12.965/2014',
         summary: 'Legislação pioneira conhecida como a "Constituição da Internet" brasileira. Estabelece princípios, garantias, direitos e deveres para o uso da rede no país, incluindo a neutralidade de rede e a proteção da privacidade.',
     },
     'lgpd': {
@@ -585,7 +569,6 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
         id: 'deepfake',
         term: 'Deepfake',
         category: 'tecnica',
-        extraInfo: 'Síntese Realista por IA',
         summary: 'Técnica que usa redes neurais profundas para gerar ou manipular vídeos e áudios hiper-realistas, clonando o rosto ou a voz de uma pessoa real para fazê-la parecer dizer ou fazer algo que nunca aconteceu.',
     },
     'prompt-injection': {
