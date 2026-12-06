@@ -1,9 +1,12 @@
 import React, {useMemo, useState} from "react";
 import {Linking, Platform, Pressable, StyleSheet, Text, View} from "react-native";
+import {Image} from "expo-image";
 import {ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, ExternalLink, Home} from "lucide-react-native";
 import {Colors, Layout, Radii, Spacing, Typography} from "@/constants/theme";
 import {SECOES, SectionData, SectionSource} from "@/data/museum-section";
 import {normalizeSource} from "../utils";
+
+const MOMS_FULL_LOGO = require("@/assets/images/logo-escuro-transparente.png");
 
 /**
  * Rodapé editorial exibido ao final do scroll de cada seção histórica.
@@ -237,6 +240,19 @@ export function SectionFooterSlide({
                         )}
                     </View>
                 )}
+                {!nextSection && (
+                    <View style={styles.footerSignature}>
+                        <Image
+                            source={MOMS_FULL_LOGO}
+                            style={[
+                                styles.footerSignatureLogo,
+                                !isDesktop && styles.footerSignatureLogoMobile,
+                            ]}
+                            contentFit="contain"
+                            accessibilityLabel="MoMS — Museum of Malwares and Security"
+                        />
+                    </View>
+                )}
             </View>
         </View>
     );
@@ -452,5 +468,21 @@ const styles = StyleSheet.create({
         fontSize: 11,
         lineHeight: 15,
         color: Colors.textMuted,
+    },
+    footerSignature: {
+        marginTop: Spacing.xl,
+        paddingTop: Spacing.lg,
+        borderTopWidth: 1,
+        borderTopColor: Colors.borderSubtle,
+        alignItems: "center",
+    },
+    footerSignatureLogo: {
+        width: 210,
+        height: 72,
+        opacity: 0.85,
+    },
+    footerSignatureLogoMobile: {
+        width: 176,
+        height: 60,
     },
 });

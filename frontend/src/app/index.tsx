@@ -1,4 +1,5 @@
 import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
+import {Image} from "expo-image";
 import {useRouter} from "expo-router";
 import {useResponsive} from "@/hooks/use-responsive";
 import {useInteractions} from "@/hooks/use-interactions";
@@ -9,6 +10,8 @@ import {Colors, Layout, Radii, Shadows, Spacing, Typography} from "@/constants/t
 import {TopographicBackground} from "@/components/topographic-background";
 import Animated, {Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming} from "react-native-reanimated";
 import {SECOES, SectionData} from "@/data/museum-section";
+
+const MOMS_SYMBOL = require("@/assets/images/simbolo-ambar.png");
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -70,6 +73,15 @@ export default function HomeScreen() {
                 <View style={styles.desktopWrapper}>
                     <View style={styles.desktopSplitContainer}>
                         <View style={styles.desktopLeftPane}>
+                            <View style={styles.heroSymbolBoxDesktop}>
+                                <Image
+                                    source={MOMS_SYMBOL}
+                                    style={styles.heroSymbolImageDesktop}
+                                    contentFit="contain"
+                                    accessibilityLabel="Símbolo do MoMS"
+                                />
+                            </View>
+
                             <Text
                                 accessibilityRole="header"
                                 style={styles.desktopHeroTitle}
@@ -127,6 +139,15 @@ export default function HomeScreen() {
                     ]}
                     >
                         <View style={styles.mobileHeroCenter}>
+                            <View style={styles.heroSymbolBoxMobile}>
+                                <Image
+                                    source={MOMS_SYMBOL}
+                                    style={styles.heroSymbolImageMobile}
+                                    contentFit="contain"
+                                    accessibilityLabel="Símbolo do MoMS"
+                                />
+                            </View>
+
                             <Text
                                 accessibilityRole="header"
                                 style={[styles.mobileHeroTitle, isTablet && styles.mobileHeroTitleTablet]}
@@ -380,6 +401,31 @@ const styles = StyleSheet.create({
     desktopSectionHeaderSubtitle: {
         ...Typography.bodySmall,
         color: Colors.textSecondary,
+    },
+    heroSymbolBoxDesktop: {
+        width: 76,
+        height: 48,
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+        marginLeft: -7,
+        marginBottom: Spacing.md,
+    },
+    heroSymbolImageDesktop: {
+        width: 76,
+        height: 76,
+    },
+    heroSymbolBoxMobile: {
+        width: 88,
+        height: 56,
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+        marginBottom: Spacing.md,
+    },
+    heroSymbolImageMobile: {
+        width: 88,
+        height: 88,
     },
     desktopHeroTitle: {
         ...Typography.heroTitle,
